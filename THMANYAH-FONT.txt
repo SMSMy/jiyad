@@ -1,0 +1,17 @@
+خط ثمانية (Thmanyah Typography) — التحميل الرسمي / Official download:
+https://font.thmanyah.com/
+
+ملاحظة الترخيص:
+لا تُرفَق ملفات خط ثمانية (OTF/TTF) داخل هذا المستودع التزاماً برخصة خط ثمانية.
+لتشغيل التطبيق أو بناءه محلياً، نزّل الخط من الرابط الرسمي أعلاه، ثم انسخ أوزان
+Thmanyah Sans التالية إلى المجلد المحلي المستثنى من Git:
+
+  assets/fonts/thmanyah/thmanyahsans-Regular.otf
+  assets/fonts/thmanyah/thmanyahsans-Medium.otf
+  assets/fonts/thmanyah/thmanyahsans-Bold.otf
+  assets/fonts/thmanyah/thmanyahsans-Black.otf
+
+License note:
+Thmanyah font files are NOT distributed with this repository. Download them from the
+official site above and place the Thmanyah Sans OTF weights in assets/fonts/thmanyah/
+(the folder is ignored by Git). Then run `npx expo prebuild --platform android`.

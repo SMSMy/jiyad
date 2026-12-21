@@ -1,0 +1,226 @@
+{
+  "expo": {
+    "extra": {
+      "homepage": "https://github.com/SMSMy/jiyad",
+      "canInstallApks": true,
+      "privacyUrl": "https://github.com/SMSMy/jiyad#readme"
+    },
+    "name": "Jiyad",
+    "slug": "jiyad",
+    "version": "3.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "jiyad",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#05070A"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.jiyad.downloader",
+      "icon": "./assets/icon.png"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.jiyad.downloader",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "CHANGE_NETWORK_STATE",
+        "ACCESS_WIFI_STATE",
+        "WAKE_LOCK",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_DATA_SYNC",
+        "FOREGROUND_SERVICE_SPECIAL_USE",
+        "POST_NOTIFICATIONS",
+        "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "magnet"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        },
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "mimeType": "application/x-bittorrent"
+            },
+            {
+              "mimeType": "application/x-torrent"
+            },
+            {
+              "scheme": "file",
+              "pathPattern": ".*\\.torrent"
+            },
+            {
+              "scheme": "content",
+              "pathPattern": ".*\\.torrent"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        },
+        {
+          "action": "SEND",
+          "data": [
+            {
+              "mimeType": "text/plain"
+            },
+            {
+              "mimeType": "application/x-bittorrent"
+            },
+            {
+              "mimeType": "application/x-torrent"
+            }
+          ],
+          "category": [
+            "DEFAULT"
+          ]
+        },
+        {
+          "action": "SEND_MULTIPLE",
+          "data": [
+            {
+              "mimeType": "application/x-bittorrent"
+            },
+            {
+              "mimeType": "application/x-torrent"
+            }
+          ],
+          "category": [
+            "DEFAULT"
+          ]
+        }
+      ],
+      "versionCode": 300000400
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#05070A",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#05070A"
+          }
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Silkscreen",
+                "fontDefinitions": [
+                  {
+                    "path": "./node_modules/@expo-google-fonts/silkscreen/400Regular/Silkscreen_400Regular.ttf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "SpaceMono",
+                "fontDefinitions": [
+                  {
+                    "path": "./node_modules/@expo-google-fonts/space-mono/400Regular/SpaceMono_400Regular.ttf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "SpaceMonoBold",
+                "fontDefinitions": [
+                  {
+                    "path": "./node_modules/@expo-google-fonts/space-mono/700Bold/SpaceMono_700Bold.ttf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "ThmanyahSans",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/thmanyah/thmanyahsans-Regular.otf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "ThmanyahSansMedium",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/thmanyah/thmanyahsans-Medium.otf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "ThmanyahSansBold",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/thmanyah/thmanyahsans-Bold.otf",
+                    "weight": 400
+                  }
+                ]
+              },
+              {
+                "fontFamily": "ThmanyahSansBlack",
+                "fontDefinitions": [
+                  {
+                    "path": "./assets/fonts/thmanyah/thmanyahsans-Black.otf",
+                    "weight": 400
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "./plugins/withAbiSplits.js",
+      "./plugins/withNewApiLint.js",
+      "./plugins/withSizeReduction.js",
+      "./plugins/withShareIntents.js",
+      "./plugins/withAppIcons.js",
+      "./plugins/withWindowBackground.js",
+      "./plugins/withBackupRules.js",
+      "./plugins/withCleartextLan.js",
+      "./plugins/withReleaseSigning.js",
+      "./plugins/withPrBuild.js",
+      "./plugins/withSelfUpdate.js"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

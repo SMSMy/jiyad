@@ -1,0 +1,477 @@
+name: Build and Release Android APK
+
+# Releases reuse the APKs that ci.yml built and signed with the release key for the same commit on main (all three
+# ABIs). If that run is missing, failed or expired, this workflow builds them itself, in the `release-signing`
+# environment, which GitHub opens only to main, dev and v* tags (and only repository admins may push a v* tag).
+# Every APK published is checked against the pinned release certificate in update/ReleaseSigner.kt.
+#
+# Jiyad v3.0.0 ships four APKs (Jiyad-<tag>-<abi>.apk) and SHA256SUMS. In-app updates read the GitHub Releases API
+# (asset digests) and verify package name, versionCode, SHA-256, minSdk, ABI and the pinned release certificate
+# natively. No signed update manifest is required unless update keys are pinned in UpdateKeys.kt.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      allow_unreachable:
+        description: "Deprecated (kept for compatibility): legacy Maglev reach guards are not used by Jiyad"
+        type: boolean
+        default: false
+      accrescent:
+        description: "Also build and attach the Accrescent APK set (builds the APKs here instead of reusing main's)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  reuse:
+    name: Reuse CI APKs
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      found: ${{ steps.done.outputs.found }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # A run started by hand from a branch would publish a release named after the branch. Only v* tags release.
+      - name: Only a v* tag can be released
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) echo "Releasing ${GITHUB_REF_NAME}" ;;
+            *) echo "::error::This workflow releases v* tags only, not ${GITHUB_REF}. Push the tag, or run it by hand from the tag."; exit 1 ;;
+          esac
+
+      - name: Tag matches app.json version (v<major>.<minor>.<patch> or v<major>.<minor>)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node scripts/bump-version.js check "${{ github.ref_name }}"
+
+      - name: Release notes exist for this version (release-notes/<version>.md)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node scripts/release-notes.js build "${{ github.ref_name }}" > /dev/null
+
+      - name: Find and download the CI APKs for this commit
+        id: find
+        # Never fail the release because reuse was not possible; the build job is the fallback. A run asking for the
+        # Accrescent APK set builds everything itself: main's CI doesn't build the app bundle.
+        if: ${{ !inputs.accrescent }}
+        continue-on-error: true
+        timeout-minutes: 50
+        shell: bash
+        run: |
+          set -uo pipefail
+          SHA="${{ github.sha }}"
+          RUN=""
+          # The tag can land seconds after the push to main, before CI has registered a run.
+          for i in 1 2 3 4 5 6 7 8; do
+            RUN=$(gh run list --workflow ci.yml --branch main --commit "$SHA" --event push --limit 10 \
+              --json databaseId,conclusion --jq '[.[] | select(.conclusion != "cancelled")][0].databaseId // empty') || RUN=""
+            [ -n "$RUN" ] && break
+            echo "No ci.yml run on main for $SHA yet (attempt $i/8)"; sleep 15
+          done
+          if [ -z "$RUN" ]; then echo "Not reusing: no ci.yml run on main for $SHA"; exit 0; fi
+          echo "CI run: $RUN"
+
+          STATUS=$(gh run view "$RUN" --json status --jq .status)
+          if [ "$STATUS" != "completed" ]; then
+            echo "CI run $RUN is $STATUS, waiting up to 40 minutes"
+            timeout 2400 gh run watch "$RUN" --interval 30 >/dev/null 2>&1 || true
+          fi
+          read -r STATUS CONCLUSION < <(gh run view "$RUN" --json status,conclusion --jq '[.status, .conclusion] | join(" ")')
+          if [ "$STATUS" != "completed" ] || [ "$CONCLUSION" != "success" ]; then
+            echo "Not reusing: CI run $RUN is $STATUS/$CONCLUSION"; exit 0
+          fi
+
+          LIVE=$(gh api "repos/$GH_REPO/actions/runs/$RUN/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name == "apks" and (.expired | not)) | .id' | wc -l)
+          if [ "$LIVE" -lt 1 ]; then echo "Not reusing: CI run $RUN has no live apks artifact"; exit 0; fi
+
+          rm -rf ci-apks reuse-apks; mkdir -p reuse-apks
+          if ! gh run download "$RUN" --name apks --dir ci-apks; then
+            echo "Not reusing: download of apks from run $RUN failed"; exit 0
+          fi
+          for abi in universal arm64-v8a armeabi-v7a x86_64; do
+            f=$(find ci-apks -type f -name "app-${abi}-release.apk" | head -n 1)
+            if [ -z "$f" ]; then echo "Not reusing: app-${abi}-release.apk missing from run $RUN"; find ci-apks -type f; exit 0; fi
+            cp "$f" reuse-apks/
+          done
+          ls -lh reuse-apks
+          # Only APKs that carry the pinned release certificate and the com.jiyad.downloader package are reused.
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          RELEASE_CERTS=$(grep -oE '"[0-9a-f]{64}"' modules/maglev-engine/android/src/main/java/com/maglev/engine/update/ReleaseSigner.kt | tr -d '"')
+          for apk in reuse-apks/*.apk; do
+            CERT=$("$APKSIGNER" verify --print-certs "$apk" | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u | paste -sd' ' -)
+            PKG=$("$AAPT2" dump packagename "$apk")
+            echo "$(basename "$apk"): $PKG, signer $CERT"
+            if ! echo "$RELEASE_CERTS" | grep -qx "$CERT" || [ "$PKG" != com.jiyad.downloader ]; then
+              echo "Not reusing: $(basename "$apk") from run $RUN is not com.jiyad.downloader signed with the release key"; exit 0
+            fi
+          done
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload reused APKs
+        if: steps.find.outputs.ready == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-apks
+          path: reuse-apks/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Mark reuse as done
+        id: done
+        run: |
+          if [ "${{ steps.find.outputs.ready }}" = "true" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "Reusing CI APKs"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "Building APKs from scratch"
+          fi
+
+  models:
+    name: Models (fallback build)
+    needs: reuse
+    if: needs.reuse.outputs.found != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.18'
+
+      - name: Setup Java
+        # TLC, the TLA+ model checker, runs on Java 11 or newer.
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache the model checker
+        uses: actions/cache@v6
+        with:
+          path: .cache/tla
+          key: tla-1.7.4
+
+      - name: Every state-machine model passes
+        run: npm run models
+
+  rust-android:
+    name: Rust Android
+    needs: reuse
+    if: needs.reuse.outputs.found != 'true'
+    uses: ./.github/workflows/_rust-android.yml
+    with:
+      abis: 'arm64-v8a,armeabi-v7a,x86_64'
+
+  build-apk:
+    name: Build Android APK
+    needs: [reuse, models, rust-android]
+    if: needs.reuse.outputs.found != 'true'
+    runs-on: ubuntu-latest
+    environment: release-signing
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dorg.gradle.caching=true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Restore npm cache
+        id: npm-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Setup Gradle (dependency and build cache)
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || yes | $ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager --licenses 2>/dev/null || true
+
+      - name: Install NDK (retries a corrupt download)
+        run: |
+          NDK="ndk;27.1.12297006"
+          for i in 1 2 3; do
+            yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "$NDK" >/dev/null && break
+            echo "NDK install attempt $i failed, retrying"; rm -rf "$ANDROID_HOME/ndk/27.1.12297006"; sleep 15
+          done
+          test -f "$ANDROID_HOME/ndk/27.1.12297006/source.properties" || { echo "NDK install failed"; exit 1; }
+
+      - name: Download jniLibs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: jniLibs-*
+          merge-multiple: true
+          path: modules/maglev-engine/android/src/main/jniLibs
+
+      - name: Verify jniLibs layout
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            test -f "modules/maglev-engine/android/src/main/jniLibs/$abi/libmaglev_core.so" \
+              || { echo "Missing $abi/libmaglev_core.so"; find modules/maglev-engine/android/src/main/jniLibs -type f; exit 1; }
+          done
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+
+      - name: Fetch the filter lists the APK carries
+        run: node scripts/build-filter-lists.js
+
+      - name: Build the scriptlet and redirect resources the APK carries
+        run: node scripts/build-filter-resources.js
+
+      - name: Prebuild Android project
+        run: npx expo prebuild --platform android --clean
+
+      - name: Decode release keystore
+        env:
+          JIYAD_KEYSTORE_B64: ${{ secrets.JIYAD_KEYSTORE_B64 || secrets.MAGLEV_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$JIYAD_KEYSTORE_B64" ]; then
+            echo "::error::The release-signing environment has no JIYAD_KEYSTORE_B64 (or MAGLEV_KEYSTORE_B64) secret."; exit 1
+          fi
+          (umask 077; printf '%s' "$JIYAD_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/jiyad-release.jks")
+          echo "JIYAD_KEYSTORE_PATH=$RUNNER_TEMP/jiyad-release.jks" >> "$GITHUB_ENV"
+          echo "MAGLEV_KEYSTORE_PATH=$RUNNER_TEMP/jiyad-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build Android Release APK
+        env:
+          JIYAD_KEYSTORE_PASSWORD: ${{ secrets.JIYAD_KEYSTORE_PASSWORD || secrets.MAGLEV_KEYSTORE_PASSWORD }}
+          JIYAD_KEY_ALIAS: ${{ secrets.JIYAD_KEY_ALIAS || secrets.MAGLEV_KEY_ALIAS }}
+          JIYAD_KEY_PASSWORD: ${{ secrets.JIYAD_KEY_PASSWORD || secrets.MAGLEV_KEY_PASSWORD }}
+          MAGLEV_KEYSTORE_PASSWORD: ${{ secrets.JIYAD_KEYSTORE_PASSWORD || secrets.MAGLEV_KEYSTORE_PASSWORD }}
+          MAGLEV_KEY_ALIAS: ${{ secrets.JIYAD_KEY_ALIAS || secrets.MAGLEV_KEY_ALIAS }}
+          MAGLEV_KEY_PASSWORD: ${{ secrets.JIYAD_KEY_PASSWORD || secrets.MAGLEV_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          bash ../scripts/ci/gradle-retry.sh assembleRelease --stacktrace
+
+      - name: Verify APK signing (the pinned release certificate)
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          RELEASE_CERTS=$(grep -oE '"[0-9a-f]{64}"' modules/maglev-engine/android/src/main/java/com/maglev/engine/update/ReleaseSigner.kt | tr -d '"')
+          for apk in android/app/build/outputs/apk/release/*.apk; do
+            CERT=$("$APKSIGNER" verify --print-certs "$apk" | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u | paste -sd' ' -)
+            echo "$(basename "$apk"): signer $CERT"
+            echo "$RELEASE_CERTS" | grep -qx "$CERT" || { echo "::error::$(basename "$apk") is not signed with the pinned release certificate"; exit 1; }
+          done
+
+      - name: Build signed APK set for Accrescent (only when asked for)
+        if: inputs.accrescent
+        env:
+          JIYAD_KEYSTORE_PASSWORD: ${{ secrets.JIYAD_KEYSTORE_PASSWORD || secrets.MAGLEV_KEYSTORE_PASSWORD }}
+          JIYAD_KEY_ALIAS: ${{ secrets.JIYAD_KEY_ALIAS || secrets.MAGLEV_KEY_ALIAS }}
+          JIYAD_KEY_PASSWORD: ${{ secrets.JIYAD_KEY_PASSWORD || secrets.MAGLEV_KEY_PASSWORD }}
+          BUNDLETOOL_VERSION: '1.18.3'
+          BUNDLETOOL_SHA256: a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
+        run: |
+          set -euo pipefail
+          (cd android && bash ../scripts/ci/gradle-retry.sh bundleRelease --stacktrace)
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -f "$AAB"
+          JAR="$RUNNER_TEMP/bundletool.jar"
+          curl -fsSL -o "$JAR" "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
+          echo "$BUNDLETOOL_SHA256  $JAR" | sha256sum -c -
+          # Jiyad's versionCode is base + ABI digit; the universal APK and AAB use digit 0.
+          WANT=$(node -p "const a=require('./app.json');(a.expo||a).android.versionCode")
+          GOT=$(java -jar "$JAR" dump manifest --bundle="$AAB" --xpath /manifest/@android:versionCode)
+          echo "AAB versionCode $GOT (want $WANT)"
+          [ "$GOT" = "$WANT" ] || { echo "::error::AAB versionCode $GOT, expected $WANT"; exit 1; }
+          (umask 077
+           printf '%s' "$JIYAD_KEYSTORE_PASSWORD" > "$RUNNER_TEMP/ks.pass"
+           printf '%s' "$JIYAD_KEY_PASSWORD" > "$RUNNER_TEMP/key.pass")
+          trap 'rm -f "$RUNNER_TEMP/ks.pass" "$RUNNER_TEMP/key.pass"' EXIT
+          mkdir -p apkset
+          java -jar "$JAR" build-apks --bundle="$AAB" --output=apkset/jiyad.apks \
+            --ks="$JIYAD_KEYSTORE_PATH" --ks-key-alias="$JIYAD_KEY_ALIAS" \
+            --ks-pass="file:$RUNNER_TEMP/ks.pass" --key-pass="file:$RUNNER_TEMP/key.pass"
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          RELEASE_CERTS=$(grep -oE '"[0-9a-f]{64}"' modules/maglev-engine/android/src/main/java/com/maglev/engine/update/ReleaseSigner.kt | tr -d '"')
+          mkdir -p "$RUNNER_TEMP/set" && unzip -q -o apkset/jiyad.apks -d "$RUNNER_TEMP/set"
+          while IFS= read -r apk; do
+            CERT=$("$APKSIGNER" verify --print-certs "$apk" | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u | paste -sd' ' -)
+            echo "$RELEASE_CERTS" | grep -qx "$CERT" || { echo "::error::$apk in the APK set is not signed with the pinned release certificate"; exit 1; }
+          done < <(find "$RUNNER_TEMP/set" -name '*.apk')
+
+      - name: Remove the release keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/jiyad-release.jks" "$RUNNER_TEMP/ks.pass" "$RUNNER_TEMP/key.pass"
+
+      - name: List APKs
+        run: ls -lh android/app/build/outputs/apk/release/*.apk
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-apks
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload APK set
+        if: inputs.accrescent
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-apkset
+          path: apkset/jiyad.apks
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish release
+    needs: [reuse, build-apk]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.build-apk.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: releases
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          sparse-checkout: |
+            release-notes
+            scripts/release-notes.js
+            app.json
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Download APKs
+        uses: actions/download-artifact@v8
+        with:
+          name: release-apks
+          path: release-apks
+
+      - name: Name APKs
+        run: |
+          mkdir -p build-artifacts
+          TAG="${{ github.ref_name }}"
+          for abi in universal arm64-v8a armeabi-v7a x86_64; do
+            src=$(find release-apks -type f -name "app-${abi}-release.apk" | head -n 1)
+            test -n "$src" || { echo "Missing app-${abi}-release.apk"; find release-apks -type f; exit 1; }
+            cp "$src" "build-artifacts/Jiyad-${TAG}-${abi}.apk"
+          done
+          ls -lh build-artifacts
+
+      - name: Download APK set (only when asked for)
+        if: inputs.accrescent
+        uses: actions/download-artifact@v8
+        with:
+          name: release-apkset
+          path: release-apkset
+
+      - name: Name APK set
+        run: |
+          if [ -f release-apkset/jiyad.apks ]; then
+            cp release-apkset/jiyad.apks "build-artifacts/Jiyad-${{ github.ref_name }}.apks"
+          else
+            echo "No APK set for this release"
+          fi
+
+      # One checksum line per published file, so anyone can check a download with `sha256sum -c`.
+      - name: Write SHA256SUMS
+        run: |
+          cd build-artifacts
+          sha256sum Jiyad-*.apk $(ls Jiyad-*.apks 2>/dev/null) > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Write release notes
+        run: node scripts/release-notes.js build "${{ github.ref_name }}" > release-body.md
+
+      # A run that failed after creating the draft left it behind; start again from nothing. A published release
+      # is never turned back into a draft here.
+      - name: Refuse to replace a published release
+        run: |
+          set -euo pipefail
+          if ERR=$(gh release view "${{ github.ref_name }}" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' 2>&1); then
+            STATE="$ERR"
+          elif echo "$ERR" | grep -qi 'release not found'; then
+            STATE=none
+          else
+            echo "::error::Could not check whether ${{ github.ref_name }} already exists: $ERR"; exit 1
+          fi
+          case "$STATE" in
+            none) ;;
+            true)
+              echo "Deleting the draft a failed run left"; gh release delete "${{ github.ref_name }}" --repo "$GITHUB_REPOSITORY" --yes ;;
+            *) echo "::error::${{ github.ref_name }} is already published. Release a new version instead."; exit 1 ;;
+          esac
+
+      # Published only after every file is checked below. No phone sees a draft.
+      - name: Create the release as a draft and upload every file
+        id: draft
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Jiyad ${{ github.ref_name }}
+          body_path: release-body.md
+          files: |
+            build-artifacts/Jiyad-${{ github.ref_name }}-universal.apk
+            build-artifacts/Jiyad-${{ github.ref_name }}-arm64-v8a.apk
+            build-artifacts/Jiyad-${{ github.ref_name }}-armeabi-v7a.apk
+            build-artifacts/Jiyad-${{ github.ref_name }}-x86_64.apk
+            build-artifacts/Jiyad-${{ github.ref_name }}.apks
+            build-artifacts/SHA256SUMS
+          draft: true
+          prerelease: false
+          make_latest: 'false'
+
+      - name: Publish the release
+        run: |
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ steps.draft.outputs.id }}" \
+            -F draft=false -F prerelease=false -f make_latest=true --jq '"Published " + .tag_name'
+
+      # A run that stops after creating its draft must not leave it behind.
+      - name: Delete this run's draft when the run did not publish it
+        if: (failure() || cancelled()) && steps.draft.outputs.id != ''
+        run: |
+          DRAFT=$(gh api "repos/$GITHUB_REPOSITORY/releases/${{ steps.draft.outputs.id }}" --jq .draft 2>/dev/null || echo gone)
+          if [ "$DRAFT" = "true" ]; then
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/${{ steps.draft.outputs.id }}"
+            echo "Deleted the draft of ${{ github.ref_name }}; run the release again"
+          fi

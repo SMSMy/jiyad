@@ -1,106 +1,174 @@
+# جياد — Jiyad
+
 <div align="center">
 
-<img src="ico.png" width="160" height="160" align="center" style="border-radius: 20px">
+<img src="assets/icon.png" alt="Jiyad" width="128">
 
-# Jiyad (جياد)
+**جياد — مدير تنزيلات عربي بسيط وسريع لأندرويد**
 
-### A strictly simplified video downloader based on Seal, tailored for elderly users with large UI and one-click functionality.
+*Arabic-first, senior-friendly Android downloader rebased on the Maglev engine.*
 
-### محمل فيديو مبسط جداً مبني على Seal، مخصص لكبار السن بواجهة كبيرة ووظيفة النقر الواحدة
-
-<br>
-
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/SMSMy/jiyad?color=black&label=Latest%20Release&logo=github)](https://github.com/SMSMy/jiyad/releases/latest/)
-[![GitHub all releases](https://img.shields.io/github/downloads-pre/SMSMy/jiyad/latest/total?sort=date&label=Downloads&color=blue&logo=github)](https://github.com/SMSMy/jiyad/releases)
+[![أحدث إصدار](https://img.shields.io/github/v/release/SMSMy/jiyad?color=388E3C&label=Release&logo=github)](https://github.com/SMSMy/jiyad/releases/latest)
+[![الرخصة](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
+[![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/SMSMy/jiyad/releases/latest)
+[![الواجهة](https://img.shields.io/badge/%D8%A7%D9%84%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20%2B%20English-00897B)](https://github.com/SMSMy/jiyad)
 
 </div>
 
-<br>
+---
 
-## 📖 About / عن التطبيق
-
-**Jiyad (جياد)** is a simplified, user-friendly video and audio downloader based on the powerful [Seal](https://github.com/JunkFood02/Seal) project. Providing a straightforward interface optimized for ease of use, making it perfect for everyone, including elderly users.
-
-**جياد** هو تطبيق بسيط وسهل الاستخدام لتحميل الفيديو والصوت، مبني على مشروع [Seal](https://github.com/JunkFood02/Seal) القوي. يوفر واجهة مباشرة ومبسطة تجعله مثالياً للجميع، بما في ذلك كبار السن.
-
-## ✨ Features / المميزات
-
-- **Simple Interface:** Easy-to-use UI with large buttons and clear text.
-  - **واجهة بسيطة:** تصميم سهل مع أزرار كبيرة ونصوص واضحة.
-- **Quick Download:** Share a link to Jiyad and it starts downloading instantly.
-  - **تحميل سريع:** شارك رابطاً مع جياد ويبدأ التحميل فوراً.
-- **Auto-Thumbnail:** See the video title and thumbnail before downloading.
-  - **معاينة تلقائية:** شاهد عنوان الفيديو وصورته المصغرة قبل التحميل.
-- **Format Choice:** Easily choose between Video (MP4) or Audio (MP3).
-  - **خيارات متعددة:** اختر بسهولة بين تحميل الفيديو (MP4) أو الصوت (MP3).
-- **Download History & Queue:** View past downloads and monitor active queue tasks.
-  - **سجل وقائمة التحميلات:** عرض وإدارة التحميلات السابقة ومتابعة قائمة الانتظار الحالية.
-- **Instant Language Switch:** Switch between Arabic and English instantly with one tap.
-  - **تبديل سريع للغة:** التبديل الفوري بين العربية والإنجليزية بنقرة واحدة.
-- **Auto Updates:** Checks for app and engine updates automatically with active download protection.
-  - **تحديثات تلقائية:** يتحقق من وجود تحديثات للتطبيق والمحرك تلقائياً مع حماية التنزيلات الجارية.
-
-## 📱 Screenshots / لقطات الشاشة
+## 📸 لقطات الشاشة | Screenshots
 
 <div align="center">
-    <h3>Main Screen / الشاشة الرئيسية</h3>
-    <img src="https://raw.githubusercontent.com/SMSMy/jiyad/main/fastlane/metadata/android/images/ScreenshotsAR1.jpg" width="45%" alt="Arabic Main">
-    <img src="https://raw.githubusercontent.com/SMSMy/jiyad/main/fastlane/metadata/android/images/ScreenshotsEN1.jpg" width="45%" alt="English Main">
-<h3>With Link / مع رابط</h3>
-<img src="https://github.com/SMSMy/jiyad/raw/main/fastlane/metadata/android/images/ScreenshotsAR2.jpg" width="45%" alt="Arabic With Link">
-<img src="https://github.com/SMSMy/jiyad/raw/main/fastlane/metadata/android/images/ScreenshotsEN2.jpg" width="45%" alt="English With Link">
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/readme/screens/simple-home.png" alt="الواجهة البسيطة في جياد" width="85%"><br>
+      <sub><b>الواجهة البسيطة</b> — تحميل بضغطة واحدة (MP4 / MP3)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/readme/screens/transfers.png" alt="شاشة عمليات النقل في جياد" width="85%"><br>
+      <sub><b>الوضع المتقدم</b> — الروابط والتورنت والبحث والمتصفح</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/readme/screens/appearance.png" alt="إعدادات المظهر وخط ثمانية" width="85%"><br>
+      <sub><b>المظهر والخط</b> — خط Thmanyah Sans والتبديل الفوري للغة</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/readme/screens/about.png" alt="شاشة حول جياد" width="85%"><br>
+      <sub><b>حول جياد</b> — هوية حصان جياد والتحديثات الآمنة</sub>
+    </td>
+  </tr>
+</table>
 </div>
 
-<br>
+---
 
-## ⬇️ Download / التحميـل
+## عن جياد | About Jiyad
 
-Download the latest APK from the **Releases** page:
-حمل آخر نسخة من صفحة الإصدارات:
+**جياد (Jiyad)** تطبيق تنزيلات أندرويد مجاني ومفتوح المصدر يضع **اللغة العربية والواجهة البسيطة أولاً**، مع إمكانية التبديل الفوري إلى الإنجليزية أو إلى الوضع المتقدم الكامل.
 
-[**Download Latest Release / تحميل آخر إصدار**](https://github.com/SMSMy/jiyad/releases/latest)
+يعتمد جياد على محرك وأدوات **Maglev** مفتوحة المصدر (`https://github.com/Kaos599/Maglev`) مع الحفاظ على هوية جياد ومميزاته: حصان جياد، الواجهة العربية الكاملة بخط **ثمانية (Thmanyah Sans)**، وضع الاستخدام المبسّط لكبار السن، التحميل بضغطة واحدة للفيديو (MP4) أو الصوت (MP3)، والتبديل الفوري إلى الإنجليزية.
 
-> **Note:** Use the `arm64-v8a` APK for most modern devices.
-> **ملاحظة:** استخدم نسخة `arm64-v8a` لمعظم الأجهزة الحديثة.
+Jiyad is a free, open-source Android downloader that puts **Arabic** and a **senior-friendly Simple Mode** first, with an instant toggle to English and to the full Advanced Mode. It is rebased on the open-source **Maglev** engine while keeping Jiyad's own identity: horse emblem, full RTL Arabic UI in **Thmanyah Sans**, one-tap Video MP4 / Audio MP3 downloads, default MP3 192 kbps, and the `Download/Jiyad` folder.
 
-## 🙏 Credits / الحقوق
+### ✨ مميزات جياد | Highlights
 
-Jiyad is built on top of excellent open-source projects:
+- **عربي أولاً + تبديل فوري إلى الإنجليزية**: جميع الشاشات والإشعارات والمشاركة السريعة والقوائم بالعربية مع دعم RTL كامل، وخط **Thmanyah Sans** المريح للقراءة، وزر تبديل فوري للغة.
+- **الواجهة البسيطة (Simple Mode)**: أزرار كبيرة وواضحة، لصق الرابط أو استرجاعه من الحافظة، معاينة سريعة للفيديو، زر **تحميل الفيديو (MP4)** وزر **تحميل الصوت (MP3)**، قائمة التحويلات الجارية والمكتملة، وزر تحديث مدمج.
+- **الوضع المتقدم (Advanced Mode)**: كل قدرات محرك Maglev — مواقع الفيديو، التورنت والمغناطيس، ملفات التحميل المباشر، المتصفح المدمج مع حظر الإعلانات، البحث عبر عدة مصادر، الترجمة، الـ RSS، الإحصائيات، النسخ الاحتياطي، وخدمات الديبريد والمساعد الاختياري.
+- **افتراضيات جياد**: مجلد `Download/Jiyad`، صيغة الصوت الافتراضية **MP3 بمعدل 192 kbps**، أيقونات وشارة وإشعارات بشعار حصان جياد، وثلاثة أنماط للخط (نظيف/ريترو/أحادي) مع **Thmanyah Sans** كافتراضي.
+- **تحديثات داخل التطبيق**: تتحقق من إصدارات `SMSMy/jiyad` على GitHub، وتتحقق من الحزمة (`com.jiyad.downloader`) والبصمة الرقمية SHA-256 وشهادة توقيع الإصدار قبل التثبيت.
+- **خصوصية كاملة**: بلا إعلانات، بلا تتبّع، بلا حساب، وبرنامج حر تحت رخصة GPL-3.0.
 
-- **[Seal](https://github.com/JunkFood02/Seal)** by [JunkFood02](https://github.com/JunkFood02) - The foundation of this project
-- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** - Powerful download engine
-- **[youtubedl-android](https://github.com/yausername/youtubedl-android)** - Android wrapper for yt-dlp
+---
 
-جياد مبني على مشاريع مفتوحة المصدر رائعة:
+## ⬇️ التحميل | Download
 
-- **[Seal](https://github.com/JunkFood02/Seal)** من [JunkFood02](https://github.com/JunkFood02) - الأساس لهذا المشروع
-- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** - محرك التحميل القوي
-- **[youtubedl-android](https://github.com/yausername/youtubedl-android)** - غلاف أندرويد لـ yt-dlp
+يتطلب أندرويد 7.0 (API 24) أو أحدث.
 
-## 💬 Support / الدعـم
+[**تحميل أحدث إصدار من GitHub Releases**](https://github.com/SMSMy/jiyad/releases/latest) · [كل الإصدارات](https://github.com/SMSMy/jiyad/releases)
 
-Need help? / تحتاج مساعدة؟
+| ملف APK | للجهاز | ملاحظة |
+| --- | --- | --- |
+| `Jiyad-<version>-arm64-v8a.apk` | معظم الهواتف الحديثة | **موصى به** |
+| `Jiyad-<version>-armeabi-v7a.apk` | الهواتف القديمة 32-بت | حجم أصغر |
+| `Jiyad-<version>-x86_64.apk` | المحاكيات وChromebooks | — |
+| `Jiyad-<version>-universal.apk` | أي جهاز | يعمل على جميع المعماريات (أكبر حجماً) |
 
-- **GitHub Issues:** [Report a Problem](https://github.com/SMSMy/jiyad/issues)
-- **Discussions:** [Ask Questions](https://github.com/SMSMy/jiyad/discussions)
+### التحقق من التوقيع والبصمة | Verify signature and checksums
 
-**Made with ❤️ for easier downloads**
+جميع ملفات APK الموقّعة لـ جياد موقّعة بشهادة الإصدار نفسها. بصمة SHA-256 للشهادة:
 
-**صُنع بـ ❤️ لتحميل أسهل**
+```
+cb44b1bf74971bdfda34d4a255fd2f700e0908edfe6e531d2cb4927a05524f16
+```
 
-## 🤝 Contributing / المساهمــة
+يمكنك التحقق عبر `apksigner verify --print-certs <file.apk>` ومطابقة سطر `SHA-256 digest` مع البصمة أعلاه، ثم التحقق من المجاميع عبر `sha256sum -c --ignore-missing SHA256SUMS` (أو `Get-FileHash -Algorithm SHA256` على ويندوز).
 
-Contributions are welcome! / المساهمات مرحب بها!
+> **ملاحظة**: رموز الإصدار (versionCode) في جياد تبدأ من `300000400` (3.0.0) وتتبع الصيغة `major*100_000_000 + minor*1_000_000 + patch*10_000 + 400` مع إضافة رقم المعمارية في الخانة الأخيرة (`0` universal، `1` armeabi-v7a، `3` x86_64، `4` arm64-v8a).
 
-- **Report Bugs:** Open an [Issue](https://github.com/SMSMy/jiyad/issues)
-  - **الإبلاغ عن مشاكل:** افتح [Issue](https://github.com/SMSMy/jiyad/issues)
+---
 
-- **Suggest Features:** Use the [Discussions](https://github.com/SMSMy/jiyad/discussions) tab
-  - **اقتراح ميزات:** استخدم تبويب [Discussions](https://github.com/SMSMy/jiyad/discussions)
+## 🛠️ البناء من المصدر | Building from source
 
-- **Submit Code:** Fork, edit, and create a Pull Request
-  - **إرسال كود:** Fork، عدّل، وأنشئ Pull Request
+المتطلبات: Node 22+، Android SDK (مع NDK 27.1.12297006)، JDK 17 أو 21، وRust (لإعادة بناء المكتبة الأصلية إن رغبت).
 
-## 📃 License / الترخيص
+### 1) خط ثمانية (اختياري/مطلوب للبناء المحلي)
 
-Licensed under GPLv3. See [LICENSE](LICENSE) for details.
+وفقاً لرخصة **خط ثمانية (Thmanyah Typography)** لا تُرفَق ملفات الخط داخل المستودع. نزّل الخط من الموقع الرسمي وانسخ أوزان `Thmanyah Sans` إلى مجلد محلي مستثنى من Git (راجع [THMANYAH-FONT.txt](THMANYAH-FONT.txt)):
+
+```bash
+# التحميل الرسمي: https://font.thmanyah.com/
+mkdir -p assets/fonts/thmanyah
+# انسخ الملفات التالية إلى assets/fonts/thmanyah/:
+#   thmanyahsans-Regular.otf
+#   thmanyahsans-Medium.otf
+#   thmanyahsans-Bold.otf
+#   thmanyahsans-Black.otf
+```
+
+المجلد `assets/fonts/thmanyah/` مستثنى في `.gitignore` ولا يُرفع إلى GitHub.
+
+### 2) خطوات البناء
+
+```bash
+git clone https://github.com/SMSMy/jiyad.git
+cd jiyad
+npm install --legacy-peer-deps
+
+# 1. المكتبات الأصلية (أو استخدم ملفات .so الملتزمة داخل modules/maglev-engine/android/src/main/jniLibs)
+# cargo ndk ... --platform 24 --output modules/maglev-engine/android/src/main/jniLibs build --release
+
+# 2. توليد مشروع أندرويد (ينسخ الخطوط ويسجلها تلقائياً من app.json)
+npx expo prebuild --platform android --clean
+
+# 3. بناء APK موقّع للإصدار (يقرأ keystore.properties أو متغيرات JIYAD_KEYSTORE_*)
+cd android && ./gradlew assembleRelease
+```
+
+ملفات الإخراج: `android/app/build/outputs/apk/release/*.apk` (و `app-universal-release.apk` للنسخة الشاملة).
+
+معاينة التطوير على جهاز/محاكي:
+
+```bash
+npx expo run:android   # يتطلب تطوير أصلي لأن المحرك Rust/Kotlin وليس Expo Go
+```
+
+### الفحوصات | Checks
+
+```bash
+npx tsc --noEmit
+node tools/verify-ar-parity.js        # تطابق الترجمة العربية مع نصوص Maglev الإنجليزية
+node tools/check-divergence.js        # التحقق من ثوابت جياد ونقاط الاختلاف عن Maglev
+node scripts/test-jiyad-i18n.js       # اختبارات i18n والتبديل الحي وBabel وSimple Mode
+node scripts/test-font-style.js       # اختبارات الخطوط وأنماط Clean/Retro/Mono
+node scripts/run-checks.js --no-models --quiet   # جميع فحوصات المشروع
+```
+
+---
+
+## 🔄 البناء فوق Maglev وترقية المستقبل | Upstream Maglev & future updates
+
+يحافظ جياد على ملفات الشاشات والمكوّنات الإنجليزية الأصلية قدر الإمكان حتى يبقى دمج تحديثات `Kaos599/Maglev` المستقبلية سهلاً:
+
+- نصوص الإنجليزية تبقى في `constants/copy.ts` وملفات `*Copy.ts` بدون تعديل.
+- الترجمة العربية تعيش في `constants/i18n/` وتُطبّق وقت البناء عبر `plugins/babel-plugin-jiyad-i18n.js`، مع تبديل فوري للغة عبر `context/I18nContext.tsx`.
+- ثوابت الهوية (الحزمة، الإصدار، الأيقونات، التوقيع، التحديثات) موثّقة في [UPSTREAM.md](UPSTREAM.md) مع دليل خطوة بخطوة لدمج تحديثات Maglev وفحص الانحراف عبر `node tools/check-divergence.js`.
+
+---
+
+## 🙏 الشكر والاعتمادات | Credits
+
+- **[Maglev](https://github.com/Kaos599/Maglev)** — المحرك والواجهة المتقدمة والمكوّنات الأصلية التي بُني عليها جياد (رخصة GPL-3.0).
+- **[Seal](https://github.com/JunkFood02/Seal)** — الجيل السابق الذي استلهم منه التطبيق فلسفة مدير التنزيلات البسيط.
+- **[Thmanyah Typography (خط ثمانية)](https://font.thmanyah.com/)** — الخط العربي الأساسي لواجهة جياد (`Thmanyah Sans`)؛ ملفات الخط غير مضمّنة بالمستودع التزاماً برخصته.
+- **[librqbit](https://github.com/ikatson/rqbit)** (Apache-2.0) لمحرك التورنت بلغة Rust.
+- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** لاستخراج الفيديو من المواقع.
+- **[Pixelarticons](https://github.com/halfmage/pixelarticons)** (MIT) للأيقونات، و[adblock-rust](https://github.com/brave/adblock-rust) (MPL-2.0) لحظر الإعلانات في المتصفح.
+
+## 📄 الرخصة | License
+
+GPL-3.0-only — راجع [LICENSE](LICENSE). ملفات خط ثمانية تخضع لرخصة ثمانية الرسمية ولا تُوزّع مع هذا المستودع.
