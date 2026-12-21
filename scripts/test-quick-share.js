@@ -154,7 +154,10 @@ async function main() {
     cats: (f.category || []).map((x) => x.$['android:name'].split('.').pop()),
     data: (f.data || []).map((x) => x.$),
   }));
-  const qf = flat(quick);
+  const shareAliasOf = (mf) => (mf.manifest.application[0]['activity-alias'] || []).find((a) => /\.MaglevShareIcon_teal$/.test(a.$['android:name']));
+  const shareAlias = shareAliasOf(out);
+  check('quick share activity keeps no filters; share icon aliases carry them', !!quick && !quick['intent-filter'] && !!shareAlias && (out.manifest.application[0]['activity-alias'] || []).filter((a) => /\.MaglevShareIcon_/.test(a.$['android:name'])).length === 20);
+  const qf = flat(shareAlias);
   const hasAction = (n) => qf.some((f) => f.actions.includes(n));
   check('quick share gets SEND text/plain', qf.some((f) => f.actions.includes('SEND') && f.data.some((d) => d['android:mimeType'] === 'text/plain')));
   check('quick share gets SEND_MULTIPLE', hasAction('SEND_MULTIPLE'));
@@ -230,7 +233,7 @@ async function main() {
   check('MainActivity lost SEND, SEND_MULTIPLE, magnet and torrent filters', mf.every((f) => !f.actions.some((a) => /^SEND/.test(a)) && !f.data.some((d) => d['android:scheme'] === 'magnet' || /torrent/.test(d['android:mimeType'] || '') || /torrent/.test(d['android:pathPattern'] || ''))));
   check('MainActivity keeps its own scheme filter', mf.some((f) => f.data.some((d) => d['android:scheme'] === 'maglev')));
   const twice = run(out);
-  check('plugin is idempotent', twice.manifest.application[0].activity.filter((a) => a.$['android:name'] === ACT).length === 1 && flat(twice.manifest.application[0].activity.find((a) => a.$['android:name'] === ACT)).length === qf.length);
+  check('plugin is idempotent', twice.manifest.application[0].activity.filter((a) => a.$['android:name'] === ACT).length === 1 && flat(twice.manifest.application[0].activity.find((a) => a.$['android:name'] === ACT)).length === 0 && flat(shareAliasOf(twice)).length === qf.length && JSON.stringify(shareAliasOf(twice)['intent-filter']) === JSON.stringify(shareAlias['intent-filter']));
   assert.throws(() => run({ manifest: { application: [{ activity: [] }] } }), /MainActivity/);
 
   // Open with Maglev for web links: one alias that Android counts as a browser (VIEW + BROWSABLE + http and https, no host,
@@ -241,12 +244,11 @@ async function main() {
   const af = alias ? flat(alias) : [];
   check('browser alias: exactly one filter, VIEW with DEFAULT and BROWSABLE', af.length === 1 && af[0].actions.join() === 'VIEW' && [...af[0].cats].sort().join() === 'BROWSABLE,DEFAULT');
   check('browser alias: http and https only, no host, path or type', af.length === 1 && af[0].data.length === 2 && af[0].data.every((d) => Object.keys(d).length === 1 && (d['android:scheme'] === 'http' || d['android:scheme'] === 'https')) && af[0].data.some((d) => d['android:scheme'] === 'http') && af[0].data.some((d) => d['android:scheme'] === 'https'));
-  check('browser alias: the card keeps its own filters', flat(quick).length === qf.length && !(alias && quick['intent-filter'].includes(alias['intent-filter'][0])));
-  check('browser alias: replaces only its own, keeps the app icon aliases', (() => {
+  check('browser alias: the share aliases keep the card filters and the browser filter stays separate', (() => {
     const mf = manifest();
     mf.manifest.application[0]['activity-alias'] = [{ $: { 'android:name': 'com.maglev.MaglevIcon_lime' } }];
     const both = run(run(mf)).manifest.application[0]['activity-alias'].map((a) => a.$['android:name']);
-    return both.length === 2 && both.includes('com.maglev.MaglevIcon_lime') && both.includes('com.maglev.OpenWebLink');
+    return both.includes('com.maglev.MaglevIcon_lime') && both.includes('com.maglev.OpenWebLink') && both.filter((n) => /\.MaglevShareIcon_/.test(n)).length === 20 && flat(shareAliasOf(run(mf))).length === qf.length && !(alias && alias['intent-filter'].includes((shareAlias || {})['intent-filter'][0]));
   })());
   check('browser alias: a plain link tap is a browser link, a typed or host-bound filter would not be', af.length === 1 && matches({ ...af[0], actions: af[0].actions }, { url: 'https://example.com/news/article', type: null, cats: ['BROWSABLE', 'DEFAULT'] }));
   {

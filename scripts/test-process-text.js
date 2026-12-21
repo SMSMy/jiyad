@@ -15,19 +15,22 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
   };
   const out = plugin.applyQuickShareManifest(manifest);
   const find = (m) => m.manifest.application[0].activity.find((a) => a.$['android:name'] === ACT);
+  const shareAlias = (m) => (m.manifest.application[0]['activity-alias'] || []).find((a) => /\.MaglevShareIcon_teal$/.test(a.$['android:name']));
   const quick = find(out);
   assert(quick, 'quick share activity declared');
   assert.strictEqual(quick.$['android:theme'], '@style/MaglevQuickShare', 'theme kept');
   assert.strictEqual(quick.$['android:excludeFromRecents'], 'true', 'recents setting kept');
-  const pt = quick['intent-filter'].filter((f) => f.action.some((a) => a.$['android:name'] === 'android.intent.action.PROCESS_TEXT'));
+  assert(!quick['intent-filter'], 'card filters moved to share icon aliases');
+  const qf = shareAlias(out)['intent-filter'];
+  const pt = qf.filter((f) => f.action.some((a) => a.$['android:name'] === 'android.intent.action.PROCESS_TEXT'));
   assert.strictEqual(pt.length, 1, 'one PROCESS_TEXT filter');
   assert.strictEqual(pt[0].$['android:label'], 'Download with Jiyad', 'filter label');
   assert.strictEqual(plugin.PROCESS_TEXT_LABEL, 'Download with Jiyad');
   assert(pt[0].category.some((c) => c.$['android:name'] === 'android.intent.category.DEFAULT'), 'DEFAULT category');
   assert(pt[0].data.some((d) => d.$['android:mimeType'] === 'text/plain'), 'text/plain');
-  assert.strictEqual(quick['intent-filter'].filter((f) => f.$ && f.$['android:label']).length, 1, 'only the PROCESS_TEXT filter is labelled');
-  const again = find(plugin.applyQuickShareManifest(JSON.parse(JSON.stringify(out))));
-  assert.strictEqual(again['intent-filter'].length, quick['intent-filter'].length, 'idempotent');
+  assert.strictEqual(qf.filter((f) => f.$ && f.$['android:label']).length, 1, 'only the PROCESS_TEXT filter is labelled');
+  const again = shareAlias(plugin.applyQuickShareManifest(JSON.parse(JSON.stringify(out))))['intent-filter'];
+  assert.strictEqual(again.length, qf.length, 'idempotent');
 
   const kt = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickShareActivity.kt');
   // #162: text extras go through text(key), which reads getCharSequenceExtra (styled selections keep their text).

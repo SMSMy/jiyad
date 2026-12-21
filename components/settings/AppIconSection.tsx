@@ -7,6 +7,7 @@ import { ThemeColors, spacing, touch, type } from '../../constants/theme';
 import { APP_ICONS, DEFAULT_APP_ICON } from '../../constants/appIcons';
 import { appIconCopy } from '../../constants/copy';
 import { APP_ICON_PREVIEWS, APP_ICON_PREVIEW_VIEWBOX } from '../../assets/app-icons/previews';
+import { normalizeAppIcon, setAppIconState } from '../../utils/appIconState';
 import { PressableScale } from '../ui';
 import { Caption } from './SettingsParts';
 
@@ -40,7 +41,15 @@ export function AppIconSection() {
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     let alive = true;
-    maglevEngine.getAppIcon().then((id) => alive && setCurrent(id), () => {});
+    maglevEngine.getAppIcon().then(
+      (id) => {
+        if (!alive) return;
+        const chosen = normalizeAppIcon(id);
+        setCurrent(chosen);
+        setAppIconState(chosen);
+      },
+      () => {},
+    );
     return () => {
       alive = false;
     };
@@ -51,11 +60,18 @@ export function AppIconSection() {
       if (id === current) return;
       const before = current;
       setCurrent(id);
+      setAppIconState(id);
       maglevEngine.setAppIcon(id).then(
         (res) => {
-          if (res && res.ok === false) setCurrent(before);
+          if (res && res.ok === false) {
+            setCurrent(before);
+            setAppIconState(before);
+          }
         },
-        () => setCurrent(before),
+        () => {
+          setCurrent(before);
+          setAppIconState(before);
+        },
       );
     },
     [current],

@@ -1,13 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, Platform, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors, radius, spacing, type } from '../../constants/theme';
 import { notificationPreviewCopy as copy } from '../../constants/copy';
 import { useMotion } from '../ui/useMotion';
-
-const APP_ICON = require('../../assets/icon.png');
-
+import { AppIconTile } from '../AppIconTile';
 
 export type NotificationPreviewKind = 'summary' | 'each';
 
@@ -26,7 +24,7 @@ export function NotificationPreview({ kind, bigOwn = false }: { kind: Notificati
   const notice = (title: string, text: string, pct?: number, actions: readonly string[] = [], rows: readonly { file: string; pct: number }[] = [], tight = false) => (
     <View style={[s.notice, tight && s.tight]} key={title}>
       <View style={s.head}>
-        <Image source={APP_ICON} style={s.mark} resizeMode="contain" />
+        <AppIconTile size={11} borderRadius={3} />
         <Text style={s.app}>{copy.appName}</Text>
       </View>
       <Text style={s.title} numberOfLines={2}>
@@ -138,7 +136,6 @@ const makeStyles = (c: ThemeColors) =>
     shade: { gap: spacing.xs + 2, padding: spacing.sm, borderRadius: radius.md, backgroundColor: c.bg, borderWidth: 1, borderColor: c.border },
     notice: { gap: 2, padding: spacing.sm, borderRadius: radius.sm, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
     head: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
-    mark: { width: 11, height: 11, borderRadius: 3 },
     app: { ...type.body, fontSize: type.size.sm, color: c.textFaint },
     title: { ...type.bodyStrong, fontSize: type.size.sm, color: c.text },
     text: { ...type.body, fontSize: type.size.sm, color: c.textMuted },

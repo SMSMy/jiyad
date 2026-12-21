@@ -25,7 +25,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#0B2A30"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.jiyad.downloader",

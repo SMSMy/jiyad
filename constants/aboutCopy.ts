@@ -42,7 +42,7 @@ export const aboutExtrasCopy = {
     row: { title: 'Support Maglev', subtitle: 'Always free and ad-free', hint: 'Opens GitHub Sponsors' },
     sheetTitle: 'Support Maglev',
     intro:
-      'Maglev is free and open source, with no ads and no paid version. Support pays for the time that goes into fixing bugs, testing on real phones and building what people ask for.',
+      'Maglev is free and open source, with no ads and no paid version. Using it is free, and support is an open choice for anyone who wants to help.',
     sponsors: {
       title: 'GitHub Sponsors',
       subtitle: 'Monthly or one-time',

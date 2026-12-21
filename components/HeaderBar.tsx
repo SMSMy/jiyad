@@ -1,10 +1,9 @@
 import React, { useMemo } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors, spacing, type } from '../constants/theme';
 import { IconButton } from './ui';
-
-const APP_ICON = require('../assets/icon.png');
+import { AppIconTile } from './AppIconTile';
 
 export interface HeaderSelection {
   count: number;
@@ -47,7 +46,7 @@ export function HeaderBar({ actions, selection }: HeaderBarProps) {
   return (
     <View style={styles.bar}>
       <View style={styles.brand}>
-        <Image source={APP_ICON} style={styles.emblem} resizeMode="contain" accessibilityLabel="Jiyad" />
+        <AppIconTile size={28} borderRadius={7} accessibilityLabel="Jiyad" />
         {/* A logo, not reading text: past this size it would run into the buttons on a narrow phone. */}
         <Text style={styles.brandTitle} numberOfLines={1} maxFontSizeMultiplier={1.35} accessibilityRole="header">
           MAGLEV
@@ -70,7 +69,6 @@ const makeStyles = (c: ThemeColors) =>
       borderBottomColor: c.border,
     },
     brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingLeft: spacing.sm },
-    emblem: { width: 28, height: 28, borderRadius: 7 },
     brandTitle: { ...type.brand, fontSize: type.size.base, color: c.text },
     actions: { flexDirection: 'row', alignItems: 'center' },
     selectedText: { ...type.bodyStrong, fontSize: type.size.xl, color: c.text, flex: 1, marginLeft: spacing.xs },

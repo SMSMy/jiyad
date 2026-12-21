@@ -78,6 +78,7 @@ function applyMainActivity(src) {
 }
 
 // --- Quick share ---
+const iconAliases = require('./withAppIcons.js');
 const QUICK_ACTIVITY = 'com.maglev.engine.share.QuickShareActivity';
 /** Fully qualified, like the app icon aliases, so the PR and beta builds (another applicationId) resolve the same class. */
 const OPEN_WEB_LINK = 'com.maglev.OpenWebLink';
@@ -217,14 +218,18 @@ function applyQuickShareManifest(manifest) {
       'android:launchMode': 'singleTop',
       'android:configChanges': 'orientation|screenSize|keyboardHidden|uiMode|fontScale|locale|density|smallestScreenSize|screenLayout',
     },
-    'intent-filter': quickShareFilters(),
   };
   const at = activities.findIndex((a) => a.$['android:name'] === QUICK_ACTIVITY);
   if (at >= 0) activities[at] = quick;
   else activities.push(quick);
   app.activity = activities;
-  // Keep the app icon aliases (withAppIcons) and replace only this one.
-  app['activity-alias'] = [...(app['activity-alias'] || []).filter((a) => !(a.$ && a.$['android:name'] === OPEN_WEB_LINK)), openWebLinkAlias()];
+  // The card's filters live on one share-target activity-alias per app icon (withAppIcons), so Android's share sheet
+  // and file choosers show the icon the user picked instead of the app-level fallback icon.
+  const shareNames = new Set(iconAliases.ICON_IDS.map(iconAliases.shareAliasName));
+  const kept = (app['activity-alias'] || []).filter(
+    (a) => a.$ && a.$['android:name'] !== OPEN_WEB_LINK && !shareNames.has(a.$['android:name']),
+  );
+  app['activity-alias'] = [...kept, ...iconAliases.buildShareAliases(quickShareFilters()), openWebLinkAlias()];
   return manifest;
 }
 

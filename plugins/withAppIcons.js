@@ -5,8 +5,9 @@
 //   1. copies the generated drawables, colours and mipmaps from assets/app-icons/ (scripts/build-app-icons.py) into
 //      android/app/src/main/res/, and
 //   2. moves MainActivity's MAIN/LAUNCHER intent filter onto one alias per icon. MainActivity keeps every
-//      other filter (maglev:// links, magnet:, .torrent, share), so deep links and shares are unaffected.
-//      Only the default icon (teal) starts enabled.
+//      other filter (maglev:// links), so deep links are unaffected. Only the default icon (teal) starts enabled.
+//   3. moves QuickShareActivity's share, magnet, torrent and download-picker filters onto a second alias per
+//      icon, so Android's share sheet and open-with choosers show the chosen icon too.
 // The Kotlin side (modules/maglev-engine/.../appicon/AppIconManager.kt) carries the same id list and the same
 // alias names. scripts/test-app-icons.js fails when the two drift.
 // Docs: https://developer.android.com/guide/topics/manifest/activity-alias-element
@@ -23,10 +24,12 @@ const DEFAULT_ICON = 'teal';
 const PACKAGE = 'com.jiyad.downloader';
 const RES_PREFIX = 'ic_launcher_alt_';
 const RES_DIRS = ['drawable', 'mipmap-anydpi', 'mipmap-anydpi-v26', 'values'];
+const SHARE_ACTIVITY = 'com.maglev.engine.share.QuickShareActivity';
 
 const resName = (id) => RES_PREFIX + id.replace(/-/g, '_');
 /** Fully qualified, so it does not depend on how the manifest package is resolved. */
 const aliasName = (id) => `${PACKAGE}.MaglevIcon_${id.replace(/-/g, '_')}`;
+const shareAliasName = (id) => `${PACKAGE}.MaglevShareIcon_${id.replace(/-/g, '_')}`;
 
 const isLauncherFilter = (f) =>
   (f.action || []).some((a) => a.$ && a.$['android:name'] === 'android.intent.action.MAIN') &&
@@ -52,15 +55,56 @@ function buildAlias(id) {
   };
 }
 
+/** Share-sheet / open-with entry for one icon: the quick-share card's filters plus the selected tile. */
+function buildShareAlias(id, filters) {
+  return {
+    $: {
+      'android:name': shareAliasName(id),
+      'android:targetActivity': SHARE_ACTIVITY,
+      'android:enabled': id === DEFAULT_ICON ? 'true' : 'false',
+      'android:exported': 'true',
+      'android:icon': `@mipmap/${resName(id)}`,
+      'android:roundIcon': `@mipmap/${resName(id)}`,
+      'android:label': '@string/app_name',
+    },
+    'intent-filter': JSON.parse(JSON.stringify(filters)),
+  };
+}
+
+/** One share alias per icon carrying the given quick-share filters. Used by withShareIntents too. */
+function buildShareAliases(filters) {
+  return ICON_IDS.map((id) => buildShareAlias(id, filters));
+}
+
 /** Pure transform for the parsed manifest (`modResults`). Idempotent. Throws when MainActivity is missing. */
 function applyManifest(manifest) {
   const app = manifest.manifest.application[0];
   const main = (app.activity || []).find((a) => a.$ && a.$['android:name'] === '.MainActivity');
   if (!main) throw new Error('withAppIcons: .MainActivity not found in the manifest');
   main['intent-filter'] = (main['intent-filter'] || []).filter((f) => !isLauncherFilter(f));
-  const mine = new Set(ICON_IDS.map(aliasName));
-  const others = (app['activity-alias'] || []).filter((a) => !(a.$ && mine.has(a.$['android:name'])));
-  app['activity-alias'] = [...others, ...ICON_IDS.map(buildAlias)];
+
+  // The quick-share card answers SEND, magnet, torrent and download-picker intents. Leave those filters on an
+  // enabled alias per icon, so the Android share sheet and file choosers carry the chosen icon instead of the
+  // app-level fallback icon. Moving them off the activity also keeps one share target entry per profile.
+  const share = (app.activity || []).find((a) => a.$ && a.$['android:name'] === SHARE_ACTIVITY);
+  const existing = app['activity-alias'] || [];
+  const shareNames = new Set(ICON_IDS.map(shareAliasName));
+  const existingShare = existing.filter((a) => a.$ && shareNames.has(a.$['android:name']));
+  let shareFilters = null;
+  if (share && share['intent-filter'] && share['intent-filter'].length) {
+    shareFilters = JSON.parse(JSON.stringify(share['intent-filter']));
+    delete share['intent-filter'];
+  } else if (existingShare.length) {
+    shareFilters = JSON.parse(JSON.stringify(existingShare[0]['intent-filter'] || []));
+  }
+
+  const launcherNames = new Set(ICON_IDS.map(aliasName));
+  const others = existing.filter((a) => a.$ && !launcherNames.has(a.$['android:name']) && !shareNames.has(a.$['android:name']));
+  app['activity-alias'] = [
+    ...others,
+    ...ICON_IDS.map(buildAlias),
+    ...(shareFilters && shareFilters.length ? buildShareAliases(shareFilters) : existingShare),
+  ];
   return manifest;
 }
 
@@ -115,5 +159,8 @@ module.exports.applyManifest = applyManifest;
 module.exports.ICON_IDS = ICON_IDS;
 module.exports.DEFAULT_ICON = DEFAULT_ICON;
 module.exports.aliasName = aliasName;
+module.exports.shareAliasName = shareAliasName;
+module.exports.SHARE_ACTIVITY = SHARE_ACTIVITY;
+module.exports.buildShareAliases = buildShareAliases;
 module.exports.resName = resName;
 module.exports.RES_DIRS = RES_DIRS;

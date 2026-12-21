@@ -2,15 +2,14 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { useReduceMotion } from '../motion/useReduceMotion';
 import { motion } from '../../constants/theme';
-
-const ICON = require('../../assets/icon.png');
+import { AppIconTile } from '../AppIconTile';
 
 export interface BrandMarkProps {
   /** Rendered size in dp (square). */
   height?: number;
 }
 
-/** The onboarding hero: the Jiyad horse emblem arriving gently on step 1. */
+/** The onboarding hero: the chosen Jiyad horse emblem arriving gently on step 1. */
 export function BrandMark({ height = 96 }: BrandMarkProps) {
   const reduce = useReduceMotion();
   const arrive = useRef(new Animated.Value(reduce ? 1 : 0)).current;
@@ -28,8 +27,7 @@ export function BrandMark({ height = 96 }: BrandMarkProps) {
   const translateX = arrive.interpolate({ inputRange: [0, 1], outputRange: [-24, 0] });
   const styles = useMemo(() => makeStyles(), []);
   return (
-    <Animated.Image
-      source={ICON}
+    <Animated.View
       style={[
         styles.mark,
         {
@@ -40,9 +38,9 @@ export function BrandMark({ height = 96 }: BrandMarkProps) {
           transform: [{ translateX }],
         },
       ]}
-      resizeMode="contain"
-      accessibilityLabel="Jiyad"
-    />
+    >
+      <AppIconTile size={height} borderRadius={height * 0.22} accessibilityLabel="Jiyad" />
+    </Animated.View>
   );
 }
 

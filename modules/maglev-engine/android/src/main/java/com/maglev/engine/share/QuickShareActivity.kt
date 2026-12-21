@@ -21,6 +21,7 @@ import android.widget.Toast
 import androidx.core.view.WindowCompat
 import com.maglev.engine.EngineHost
 import com.maglev.engine.NativeCore
+import com.maglev.engine.appicon.AppIconManager
 import com.maglev.engine.debrid.DebridService
 import com.maglev.engine.storage.StorageManager
 import com.maglev.engine.util.LangText
@@ -88,6 +89,7 @@ class QuickShareActivity : Activity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         EngineHost.attach(applicationContext)
         LangText.attach(applicationContext)
+        AppIconManager.sync(applicationContext)
         original = intent ?: Intent()
         // Maglev's own notification and tile taps: no card, straight to the app through the one-shot store. The card is
         // exported, so only an allowlisted route is accepted; a rejected one just closes. Reading an extra unpacks the

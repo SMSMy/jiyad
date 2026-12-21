@@ -241,6 +241,8 @@ class MaglevEngineModule : Module() {
                 FeedScheduler.apply(it)
                 // Ticket images shared from Stats are only needed for one share.
                 com.maglev.engine.storage.ViewPng.clean(it)
+                // Keep the share-target aliases on the icon the launcher already uses (older builds had one card icon).
+                AppIconManager.sync(it)
             }
             EngineHost.emitter = { name, body -> sendEvent(name, body) }
             // Learn whether this phone has a working WebView once the main thread is idle after the first frames: loading
@@ -283,7 +285,10 @@ class MaglevEngineModule : Module() {
         OnActivityEntersBackground {
             AppUpdater.inForeground = false
             EngineHost.onBackground()
-            context?.let { AppIconManager.applyPending(it) }
+            context?.let {
+                AppIconManager.applyPending(it)
+                AppIconManager.sync(it)
+            }
         }
 
         // Each group of functions lives in its own method below: the DSL inlines every entry into the method that

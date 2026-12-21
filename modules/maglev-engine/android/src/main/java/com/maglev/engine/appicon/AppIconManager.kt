@@ -39,6 +39,9 @@ object AppIconManager {
     /** Fully qualified alias class, as written by the plugin: `com.maglev.MaglevIcon_all_dark`. */
     fun aliasClass(id: String): String = "$PACKAGE.MaglevIcon_" + id.replace('-', '_')
 
+    /** Fully qualified share-target alias, as written by the plugin: `com.jiyad.downloader.MaglevShareIcon_all_dark`. */
+    fun shareAliasClass(id: String): String = "$PACKAGE.MaglevShareIcon_" + id.replace('-', '_')
+
     private fun component(context: Context, id: String) = ComponentName(context.packageName, aliasClass(id))
 
     /** Whether the alias for [id] is enabled, given the raw PackageManager state. DEFAULT means the manifest value. */
@@ -79,6 +82,16 @@ object AppIconManager {
         }
     }
 
+    /**
+     * Makes the share-target alias match the launcher icon already in use. Repairs an update from a build before
+     * the share aliases existed without changing the user's choice.
+     */
+    fun sync(context: Context): Boolean = try {
+        apply(context, applied(context))
+    } catch (e: Throwable) {
+        false // cosmetic: never crash the app over an icon
+    }
+
     /** Enables [id], then disables every other alias. Skips calls that would not change anything. */
     fun apply(context: Context, id: String): Boolean {
         require(isValid(id)) { "Unknown app icon \"$id\"." }
@@ -92,6 +105,20 @@ object AppIconManager {
         for (other in IDS) {
             if (other == id) continue
             val c = component(context, other)
+            if (pm.getComponentEnabledSetting(c) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                pm.setComponentEnabledSetting(c, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+                changed = true
+            }
+        }
+        // The share card's aliases carry the same icons, so the sharesheet and file choosers show the chosen icon.
+        val shareTarget = ComponentName(context.packageName, shareAliasClass(id))
+        if (!isEnabledState(id, pm.getComponentEnabledSetting(shareTarget))) {
+            pm.setComponentEnabledSetting(shareTarget, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+            changed = true
+        }
+        for (other in IDS) {
+            if (other == id) continue
+            val c = ComponentName(context.packageName, shareAliasClass(other))
             if (pm.getComponentEnabledSetting(c) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
                 pm.setComponentEnabledSetting(c, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
                 changed = true

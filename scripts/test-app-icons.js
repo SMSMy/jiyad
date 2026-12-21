@@ -103,6 +103,9 @@ async function main() {
   check('plugin lists the same ids in order', same(plugin.ICON_IDS, OWNER_IDS));
   check('plugin default is teal', plugin.DEFAULT_ICON === 'teal');
   check('app.json registers the plugin', JSON.parse(read('app.json')).expo.plugins.includes('./plugins/withAppIcons.js'));
+  const expoConfig = JSON.parse(read('app.json')).expo;
+  check('base application icon uses the default teal tile colour', expoConfig.android && expoConfig.android.adaptiveIcon && expoConfig.android.adaptiveIcon.backgroundColor === '#0B2A30');
+  check('base icon assets exist for the share sheet and splash', ['assets/icon.png', 'assets/adaptive-icon.png', 'assets/adaptive-icon-monochrome.png', 'assets/splash-icon.png'].every((p) => fs.existsSync(path.join(root, p))));
 
   const filter = (action, cats, data) => ({
     action: [{ $: { 'android:name': action } }],
@@ -149,6 +152,36 @@ async function main() {
   let threw = false;
   try { plugin.applyManifest({ manifest: { application: [{ activity: [] }] } }); } catch (e) { threw = /MainActivity/.test(e.message); }
   check('the transform throws when MainActivity is missing', threw);
+
+  // Share-sheet / open-with targets: the quick-share card's filters live on one alias per icon,
+  // so Android's share sheet shows the chosen icon instead of the white app-level fallback.
+  const quickFilters = [
+    filter('android.intent.action.VIEW', ['android.intent.category.DEFAULT', 'android.intent.category.BROWSABLE'], { 'android:scheme': 'magnet' }),
+    filter('android.intent.action.SEND', ['android.intent.category.DEFAULT'], { 'android:mimeType': 'text/plain' }),
+  ];
+  const shareFixture = () => {
+    const mf = fixture();
+    mf.manifest.application[0].activity.push({
+      $: { 'android:name': 'com.maglev.engine.share.QuickShareActivity', 'android:exported': 'true' },
+      'intent-filter': JSON.parse(JSON.stringify(quickFilters)),
+    });
+    mf.manifest.application[0]['activity-alias'] = [
+      { $: { 'android:name': 'com.maglev.OpenWebLink', 'android:targetActivity': 'com.maglev.engine.share.QuickShareActivity' } },
+    ];
+    return mf;
+  };
+  const shared = plugin.applyManifest(shareFixture());
+  const sApp = shared.manifest.application[0];
+  const quick = sApp.activity.find((a) => a.$['android:name'] === 'com.maglev.engine.share.QuickShareActivity');
+  const shareAliases = sApp['activity-alias'].filter((a) => /\.MaglevShareIcon_/.test(a.$['android:name']));
+  check('QuickShareActivity hands its filters to the share icon aliases', !!quick && !quick['intent-filter'] && shareAliases.length === 20, String(shareAliases.length));
+  check('share aliases follow the id order and target the card', same(shareAliases.map((a) => a.$['android:name']), OWNER_IDS.map((id) => `com.jiyad.downloader.MaglevShareIcon_${rid(id)}`)) && shareAliases.every((a) => a.$['android:targetActivity'] === 'com.maglev.engine.share.QuickShareActivity' && a.$['android:exported'] === 'true'));
+  check('every share alias has its own icon and round icon', shareAliases.every((a, i) => a.$['android:icon'] === `@mipmap/ic_launcher_alt_${rid(OWNER_IDS[i])}` && a.$['android:roundIcon'] === a.$['android:icon']));
+  check('every share alias copies the card filters', shareAliases.every((a) => same(a['intent-filter'], quickFilters)));
+  const shareEnabled = shareAliases.filter((a) => a.$['android:enabled'] === 'true').map((a) => a.$['android:name']);
+  check('exactly one share alias starts enabled, and it is teal', same(shareEnabled, ['com.jiyad.downloader.MaglevShareIcon_teal']), shareEnabled.join(','));
+  check('the share transform keeps the browser alias', sApp['activity-alias'].some((a) => a.$['android:name'] === 'com.maglev.OpenWebLink'));
+  check('the share transform is idempotent', same(plugin.applyManifest(JSON.parse(JSON.stringify(shared))), shared));
   for (const id of OWNER_IDS) {
     const r = `ic_launcher_alt_${rid(id)}`;
     const refs = aliases.find((a) => a.$['android:name'].endsWith(`_${rid(id)}`)).$['android:icon'];
@@ -165,11 +198,18 @@ async function main() {
   check('setAppIcon enables the target', /setComponentEnabledSetting\(target, PackageManager\.COMPONENT_ENABLED_STATE_ENABLED, PackageManager\.DONT_KILL_APP\)/.test(apply));
   check('setAppIcon disables every other alias', /for \(other in IDS\)[\s\S]*if \(other == id\) continue[\s\S]*COMPONENT_ENABLED_STATE_DISABLED, PackageManager\.DONT_KILL_APP/.test(apply));
   check('the target is enabled before the others are disabled', apply.indexOf('COMPONENT_ENABLED_STATE_ENABLED') < apply.indexOf('COMPONENT_ENABLED_STATE_DISABLED'));
+  check('AppIconManager share alias class matches the plugin', kt.includes('"$PACKAGE.MaglevShareIcon_" + id.replace(\'-\', \'_\')'));
+  const shareApply = apply.slice(apply.indexOf('val shareTarget'));
+  check('apply enables the chosen share alias and disables the other share aliases', /val shareTarget = ComponentName\(context\.packageName, shareAliasClass\(id\)\)/.test(apply) && /setComponentEnabledSetting\(shareTarget, PackageManager\.COMPONENT_ENABLED_STATE_ENABLED, PackageManager\.DONT_KILL_APP\)/.test(shareApply) && /for \(other in IDS\)[\s\S]*if \(other == id\) continue[\s\S]*shareAliasClass\(other\)[\s\S]*COMPONENT_ENABLED_STATE_DISABLED, PackageManager\.DONT_KILL_APP/.test(shareApply));
+  check('AppIconManager syncs share aliases to the applied icon', /fun sync\(context: Context\): Boolean[\s\S]*?apply\(context, applied\(context\)\)/.test(kt));
   check('unknown ids are rejected', kt.includes('fun request(id: String): String?') && kt.includes('Unknown app icon'));
   const mod = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/MaglevEngineModule.kt');
   check('module exposes getAppIcon and setAppIcon', mod.includes('AsyncFunction("getAppIcon")') && mod.includes('AsyncFunction("setAppIcon")'));
   check('setAppIcon only records the choice', /AsyncFunction\("setAppIcon"\)[\s\S]*?AppIconManager\.request\(id\)/.test(mod) && !/AsyncFunction\("setAppIcon"\)[\s\S]{0,200}applyPending/.test(mod));
   check('the switch applies when the app goes to the background and on destroy', /OnActivityEntersBackground\s*\{[^}]*AppIconManager\.applyPending/.test(mod) && /OnDestroy\s*\{[^}]*AppIconManager\.applyPending/.test(mod));
+  check('module syncs share aliases on start and background', /OnCreate\s*\{[\s\S]*?AppIconManager\.sync/.test(mod) && /OnActivityEntersBackground\s*\{[^}]*AppIconManager\.sync/.test(mod));
+  const quickAct = read('modules/maglev-engine/android/src/main/java/com/maglev/engine/share/QuickShareActivity.kt');
+  check('the quick-share card syncs icon aliases on open', /AppIconManager\.sync\(applicationContext\)/.test(quickAct));
 
   // ---- TS bridge and mock
   const types = read('modules/maglev-engine/src/MaglevEngine.types.ts');
@@ -190,6 +230,17 @@ async function main() {
   check('picker has no hex colours and no font file names', !/#[0-9A-Fa-f]{3,8}\b/.test(ui) && !/Inter_|Silkscreen|SpaceMono/.test(ui));
   check('picker uses theme colours for the ring', ui.includes('colors.accent') && ui.includes('useTheme()'));
   check('picker shows the caption', ui.includes('appIconCopy.hint'));
+
+  // In-app emblems (Simple, Advanced headers, About/onboarding and notification preview) follow the chosen icon.
+  const header = read('components/HeaderBar.tsx');
+  const simple = read('components/simple/SimpleHome.tsx');
+  const brand = read('components/onboarding/BrandMark.tsx');
+  const preview = read('components/settings/NotificationPreview.tsx');
+  const tile = read('components/AppIconTile.tsx');
+  check('in-app emblems use the chosen icon tile', [header, simple, brand, preview].every((s) => s.includes('AppIconTile')) && [header, simple, brand, preview].every((s) => !/assets\/icon\.png/.test(s)));
+  check('AppIconTile draws the chosen preview SVG', tile.includes('APP_ICON_PREVIEWS') && tile.includes('useAppIconId') && tile.includes('normalizeAppIcon'));
+  check('picker updates the shared icon state', ui.includes('setAppIconState') && ui.includes('normalizeAppIcon'));
+  check('About renders the chosen emblem through BrandMark', read('app/settings/about.tsx').includes('<BrandMark height={64} />') && brand.includes('<AppIconTile'));
 
   console.log(failed ? `\n${failed} check(s) failed` : '\nall app icon checks passed');
   process.exit(failed ? 1 : 0);

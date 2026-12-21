@@ -70,8 +70,7 @@ import {
 import { AppLanguage } from '../../constants/i18n/index';
 import { simpleCopy } from '../../constants/i18n/simpleCopy';
 import type { UiMode } from '../../modules/maglev-engine/src/MaglevSettings.types';
-
-const APP_ICON = require('../../assets/icon.png');
+import { AppIconTile } from '../AppIconTile';
 
 const SIMPLE_MIN_TOUCH = 56;
 const SIMPLE_BIG_BUTTON = 68;
@@ -770,7 +769,12 @@ export function SimpleHome({ initialUrl }: SimpleHomeProps) {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.brandRow}>
-            <Image source={APP_ICON} style={styles.emblem} resizeMode="contain" accessibilityLabel={isAr ? 'شعار جياد' : 'Jiyad icon'} />
+            <AppIconTile
+              size={52}
+              borderRadius={radius.lg}
+              style={styles.emblem}
+              accessibilityLabel={isAr ? 'شعار جياد' : 'Jiyad icon'}
+            />
             <View style={styles.brandText}>
               <Text style={styles.brandTitle} accessibilityRole="header">
                 {isAr ? 'جيـــاد' : 'Jiyad'}
