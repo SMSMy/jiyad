@@ -15,10 +15,8 @@ import { clearCrashLog, copyCrashReport, getCrashLog, isCrash } from '../../util
 import * as Clipboard from 'expo-clipboard';
 import { REPO_URL } from '../../components/settings/StarTicket';
 import { AboutCarousel } from '../../components/settings/AboutCarousel';
-import { SupportSheet } from '../../components/settings/SupportSheet';
 import { PixelIcon } from '../../components/PixelIcon';
-import { REDDIT_URL, aboutExtrasCopy } from '../../constants/aboutCopy';
-import { HELP_LINKS } from '../../utils/helpLinks';
+import { REDDIT_URL, SPONSORS_URL, aboutExtrasCopy } from '../../constants/aboutCopy';
 import { openBugReport } from '../../utils/update/reportBug';
 import { useHasUpdate } from '../../components/settings/updates/useHasUpdate';
 
@@ -70,7 +68,6 @@ export default function AboutSettings() {
     }
   };
 
-  const [supportOpen, setSupportOpen] = useState(false);
   const failedOpen = () => showNotice({ message: aboutExtrasCopy.openFailed });
   const openLink = (url: string) => void Linking.openURL(url).catch(failedOpen);
   const external = <PixelIcon name="external" size={16} color={colors.textFaint} />;
@@ -83,14 +80,15 @@ export default function AboutSettings() {
         <Wordmark />
         <Text style={s.tagline}>{aboutExtrasCopy.tagline}</Text>
       </View>
-      <AboutCarousel onSupport={() => setSupportOpen(true)} />
+      <AboutCarousel onSupport={() => openLink(SPONSORS_URL)} />
       <Card>
         <ListRow
           title={aboutExtrasCopy.support.row.title}
           subtitle={aboutExtrasCopy.support.row.subtitle}
           icon="heart"
           iconTone="accent"
-          onPress={() => setSupportOpen(true)}
+          accessory={external}
+          onPress={() => openLink(SPONSORS_URL)}
           accessibilityHint={aboutExtrasCopy.support.row.hint}
         />
         {hasUpdate && version ? (
@@ -99,13 +97,6 @@ export default function AboutSettings() {
       </Card>
       <Section title={aboutExtrasCopy.sections.help}>
         <Card>
-          <ListRow
-            title={aboutExtrasCopy.help.title}
-            subtitle={aboutExtrasCopy.help.subtitle}
-            icon="file-doc"
-            onPress={() => openLink(HELP_LINKS.home)}
-            accessibilityHint={aboutExtrasCopy.help.hint}
-          />
           <ListRow
             title={aboutExtrasCopy.releaseNotes}
             value={appVersion}
@@ -215,7 +206,6 @@ export default function AboutSettings() {
       >
         <Text style={s.footerText}>{`Version ${appVersion} · ${engine}`}</Text>
       </PressableScale>
-      <SupportSheet visible={supportOpen} onClose={() => setSupportOpen(false)} />
       <Dialog
         visible={logWarning}
         onClose={() => setLogWarning(false)}

@@ -8,7 +8,7 @@ const HEART_ROWS = ['.###..###.', '##########', '##########', '##########', '.##
 
 const t = aboutExtrasCopy.support.ticket;
 
-/** The second About ticket. Tapping it opens the support sheet. */
+/** The second About ticket. Tapping it opens GitHub Sponsors. */
 export function SupportTicket({ onPress, minHeight }: { onPress: () => void; minHeight?: number }) {
   const { colors } = useTheme();
   return (

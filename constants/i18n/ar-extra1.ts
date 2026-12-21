@@ -15,7 +15,6 @@ import type {
 import type { debridAddCopy as EN_debridAddCopy } from '../debridAddCopy.ts';
 import type { filterListsCopy as EN_filterListsCopy } from '../filterListsCopy.ts';
 import type { videoSitesCopy as EN_selfUpdateVideoSitesCopy } from '../selfUpdateCopy.ts';
-const EN_UPI_ID = 'SMSMy';
 import type { aboutExtrasCopy as EN_aboutExtrasCopy } from '../aboutCopy.ts';
 import type { HIGHLIGHTS as EN_HIGHLIGHTS } from '../highlights.ts';
 
@@ -698,11 +697,6 @@ export const aboutExtrasCopy: LooseCopy<typeof EN_aboutExtrasCopy> = {
   privacy: { title: 'سياسة الخصوصية', hint: 'يفتح سياسة الخصوصية في متصفحك' },
   reddit: { title: 'مجتمع جياد', subtitle: 'أدوات ودعم جياد', hint: 'يفتح مجتمع جياد على GitHub' },
   sections: { help: 'المساعدة', community: 'المجتمع', legal: 'قانوني' },
-  help: {
-    title: 'المساعدة والأدلة',
-    subtitle: 'دليل الاستخدام وكل الإعدادات ورسائل الخطأ',
-    hint: 'يفتح وثائق جياد في متصفحك',
-  },
   releaseNotes: 'ملاحظات الإصدار',
   openFailed: 'تعذّر فتح هذا الرابط. حاول مرة أخرى من المتصفح.',
   releaseNotesFor: (version: string) => `ملاحظات الإصدار ${version}`,
@@ -730,7 +724,7 @@ export const aboutExtrasCopy: LooseCopy<typeof EN_aboutExtrasCopy> = {
   },
   support: {
     // The row on the About list.
-    row: { title: 'دعم جياد', subtitle: 'ساعد في إبقائه مجانياً وبلا إعلانات', hint: 'يعرض طرق دعم جياد' },
+    row: { title: 'دعم جياد', subtitle: 'سيبقى دائماً مجانياً وبلا إعلانات', hint: 'يفتح GitHub Sponsors' },
     sheetTitle: 'دعم جياد',
     intro:
       'جياد مجاني ومفتوح المصدر، بلا إعلانات وبلا نسخة مدفوعة. يساهم الدعم في تمويل الوقت المخصص لإصلاح الأخطاء والتجربة على هواتف حقيقية وبناء ما يطلبه المستخدمون.',
@@ -741,32 +735,13 @@ export const aboutExtrasCopy: LooseCopy<typeof EN_aboutExtrasCopy> = {
       linkCopied: 'تعذّر فتح الرابط. تم نسخ الرابط.',
       linkFailed: (url: string) => `تعذّر فتح الرابط. ${url}`,
     },
-    kofi: {
-      title: 'Ko-fi',
-      subtitle: 'إكراميات لمرة واحدة',
-      hint: 'يفتح Ko-fi',
-      linkCopied: 'تعذّر فتح الرابط. تم نسخ الرابط.',
-      linkFailed: (url: string) => `تعذّر فتح الرابط. ${url}`,
-    },
-    upi: {
-      title: 'UPI',
-      subtitle: 'امسح الرمز أو انسخ المعرّف',
-      hint: 'يعرض رمز ومعرّف UPI',
-      back: 'رجوع',
-      backHint: 'يعود إلى خيارات الدعم',
-      copied: 'تم نسخ المعرّف',
-      copyFailed: `معرّف UPI: ${EN_UPI_ID}`,
-      qrLabel: `رمز QR الخاص بـ UPI للمعرّف ${EN_UPI_ID}`,
-      copy: 'نسخ المعرّف',
-      note: 'امسح هذا الرمز أو انسخ المعرّف في تطبيق الدفع.',
-    },
     ticket: {
       top: 'مجاني · بلا إعلانات · مفتوح المصدر',
       title: 'هل تستمتع بجياد؟ ادعمه',
-      body: 'عبر GitHub Sponsors أو Ko-fi أو UPI. كل مساهمة تُبقيه مستمراً.',
+      body: 'عبر GitHub Sponsors. كل مساهمة تُبقيه مستمراً.',
       stub: 'إكرامية',
       label: 'هل تستمتع بجياد؟ ادعمه',
-      hint: 'يعرض خيارات الدعم',
+      hint: 'يفتح GitHub Sponsors',
     },
   },
   carousel: {

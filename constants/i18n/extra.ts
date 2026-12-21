@@ -26,7 +26,7 @@ export type { HubSection } from '../browserSettingsCopy.ts';
 export type { ClipboardRoute } from '../clipboardCopy.ts';
 export type { Highlight } from '../highlights.ts';
 
-export { LICENCE_URL, SPONSORS_URL, KOFI_URL, REDDIT_URL, UPI_ID } from '../aboutCopy.ts';
+export { LICENCE_URL, SPONSORS_URL, REDDIT_URL } from '../aboutCopy.ts';
 export { clipboardRoute, clipboardUsesCard } from '../clipboardCopy.ts';
 
 function makeBilingualArray<T extends readonly unknown[]>(en: T, ar: LooseCopy<T>): T {

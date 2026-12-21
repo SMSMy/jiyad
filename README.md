@@ -12,6 +12,7 @@
 [![الرخصة](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 [![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/SMSMy/jiyad/releases/latest)
 [![الواجهة](https://img.shields.io/badge/%D8%A7%D9%84%D9%88%D8%A7%D8%AC%D9%87%D8%A9-%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9%20%2B%20English-00897B)](https://github.com/SMSMy/jiyad)
+[![Sponsor SMSMy](https://img.shields.io/badge/Sponsor-SMSMy-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/SMSMy)
 
 </div>
 
@@ -157,6 +158,20 @@ node scripts/run-checks.js --no-models --quiet   # جميع فحوصات الم�
 - نصوص الإنجليزية تبقى في `constants/copy.ts` وملفات `*Copy.ts` بدون تعديل.
 - الترجمة العربية تعيش في `constants/i18n/` وتُطبّق وقت البناء عبر `plugins/babel-plugin-jiyad-i18n.js`، مع تبديل فوري للغة عبر `context/I18nContext.tsx`.
 - ثوابت الهوية (الحزمة، الإصدار، الأيقونات، التوقيع، التحديثات) موثّقة في [UPSTREAM.md](UPSTREAM.md) مع دليل خطوة بخطوة لدمج تحديثات Maglev وفحص الانحراف عبر `node tools/check-divergence.js`.
+
+---
+
+## 💖 الدعم | Support
+
+<div align="center">
+
+[![Sponsor SMSMy](https://img.shields.io/badge/Sponsor-SMSMy-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/SMSMy)
+
+أدعم استمرار تطوير **جياد** عبر [GitHub Sponsors](https://github.com/sponsors/SMSMy).
+
+Support Jiyad development via [GitHub Sponsors](https://github.com/sponsors/SMSMy).
+
+</div>
 
 ---
 

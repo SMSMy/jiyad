@@ -124,23 +124,6 @@ const ALL_SETTINGS: SettingEntry[] = [
     "App",
   ),
   e(
-    "about-help",
-    "Help and guides",
-    "about",
-    "About",
-    [
-      "help",
-      "guides",
-      "docs",
-      "documentation",
-      "manual",
-      "user guide",
-      "support",
-      "read",
-      "how to",
-    ],
-  ),
-  e(
     "about-report-bug",
     "Report a bug",
     "about",
@@ -186,7 +169,7 @@ const ALL_SETTINGS: SettingEntry[] = [
     "Support Maglev",
     "about",
     "About",
-    ["donate", "sponsor", "sponsors", "support", "tip", "ko-fi", "kofi", "coffee", "upi", "pay", "money", "github", "free", "ad-free"],
+    ["donate", "sponsor", "sponsors", "support", "tip", "pay", "money", "github", "free", "ad-free"],
   ),
   e(
     "about-crash-log",
