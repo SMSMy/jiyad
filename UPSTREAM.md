@@ -32,15 +32,15 @@ Jiyad is rebased on **Maglev** (`https://github.com/Kaos599/Maglev`). This docum
 - `plugins/babel-plugin-jiyad-i18n.js` + `babel.config.js` (تحويل وقت البناء)
 - `components/simple/SimpleHome.tsx`, `components/simple/ReturnToSimpleButton.tsx`, `app/simple.tsx` (الوضع البسيط)
 - `tools/build-ui-strings.js`, `tools/verify-ar-parity.js`, `tools/check-divergence.js`
-- `UPSTREAM.md`, `release-notes/3.0.0.md`
+- `UPSTREAM.md`, `release-notes/3.0.0.md`, `release-notes/3.1.0.md`
 - `jiyad-release.jks`, `keystore.properties` (مفتاح توقيع التطوير/الإصدار المحلي)
 - أصول العلامة: `assets/icon.png`, `assets/favicon.png`, `assets/adaptive-icon.png`, `assets/adaptive-icon-monochrome.png`, `assets/splash-icon.png`, `assets/app-icons/*`, `scripts/build-app-icons.py`
 - دوال Kotlin المترجمة: `modules/maglev-engine/android/.../util/LangText.kt`
 
 ### تعديلات الهوية والإعدادات (Identity & config)
-- `app.json`: `name: "Jiyad"`, `slug: "jiyad"`, `scheme: "jiyad"`, `android.package: "com.jiyad.downloader"`, `ios.bundleIdentifier: "com.jiyad.downloader"`, `version: "3.0.0"`, `android.versionCode: 300000400`, `extra.homepage`/`privacyUrl` إلى `SMSMy/jiyad`، خلفية adaptive icon بيضاء `#FFFFFF`، splash/notification بأيقونة الحصان.
-- `package.json`: `name: "jiyad"`, `version: "3.0.0"`.
-- `constants/aboutCopy.ts`, `components/settings/StarTicket.tsx`: رابط المستودع والدعم إلى `SMSMy`.
+- `app.json`: `name: "Jiyad"`, `slug: "jiyad"`, `scheme: "jiyad"`, `android.package: "com.jiyad.downloader"`, `ios.bundleIdentifier: "com.jiyad.downloader"`, `version: "3.1.0"`, `android.versionCode: 301000400`, `extra.homepage`/`privacyUrl` إلى `SMSMy/jiyad`، خلفية adaptive icon باللون الأخضر الداكن `#0B2A30` (Teal) وهو الافتراضي الموحد لكل التطبيق، splash/notification بأيقونة الحصان.
+- `package.json`: `name: "jiyad"`, `version: "3.1.0"`.
+- `constants/aboutCopy.ts`, `components/settings/StarTicket.tsx`, `components/settings/SupportSheet.tsx`: رابط المستودع والدعم إلى `SMSMy` وبطاقة GitHub Sponsors داخل شيت الدعم.
 - `constants/appIcons.ts`: أسماء مجموعات/Alias بأيقونات جياد مع الحفاظ على المعرفات (`IDS`).
 - `modules/maglev-engine/android/src/main/res/drawable/ic_tile_maglev.xml` و`maglev_mark.xml`: أشكال حصان جياد.
 

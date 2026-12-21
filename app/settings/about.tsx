@@ -15,8 +15,9 @@ import { clearCrashLog, copyCrashReport, getCrashLog, isCrash } from '../../util
 import * as Clipboard from 'expo-clipboard';
 import { REPO_URL } from '../../components/settings/StarTicket';
 import { AboutCarousel } from '../../components/settings/AboutCarousel';
+import { SupportSheet } from '../../components/settings/SupportSheet';
 import { PixelIcon } from '../../components/PixelIcon';
-import { REDDIT_URL, SPONSORS_URL, aboutExtrasCopy } from '../../constants/aboutCopy';
+import { REDDIT_URL, aboutExtrasCopy } from '../../constants/aboutCopy';
 import { openBugReport } from '../../utils/update/reportBug';
 import { useHasUpdate } from '../../components/settings/updates/useHasUpdate';
 
@@ -51,6 +52,7 @@ export default function AboutSettings() {
 
   const { showNotice } = useEngineActions();
   const [logWarning, setLogWarning] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
   const shareLog = async () => {
     if (sharing) return;
@@ -80,15 +82,14 @@ export default function AboutSettings() {
         <Wordmark />
         <Text style={s.tagline}>{aboutExtrasCopy.tagline}</Text>
       </View>
-      <AboutCarousel onSupport={() => openLink(SPONSORS_URL)} />
+      <AboutCarousel onSupport={() => setSupportOpen(true)} />
       <Card>
         <ListRow
           title={aboutExtrasCopy.support.row.title}
           subtitle={aboutExtrasCopy.support.row.subtitle}
           icon="heart"
           iconTone="accent"
-          accessory={external}
-          onPress={() => openLink(SPONSORS_URL)}
+          onPress={() => setSupportOpen(true)}
           accessibilityHint={aboutExtrasCopy.support.row.hint}
         />
         {hasUpdate && version ? (
@@ -224,6 +225,7 @@ export default function AboutSettings() {
       >
         <Text style={s.dialogBody}>{aboutExtrasCopy.debugLog.dialogBody}</Text>
       </Dialog>
+      <SupportSheet visible={supportOpen} onClose={() => setSupportOpen(false)} />
     </SettingsPage>
   );
 }

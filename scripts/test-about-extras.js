@@ -60,6 +60,14 @@ const exists = (p) => fs.existsSync(path.join(root, p));
   check('bundled notes match release-notes/*.md', fs.readdirSync(path.join(root, 'release-notes')).filter((f) => /^\d+\.\d+(\.\d+)?\.md$/.test(f)).every((f) => rn.RELEASE_NOTES[f.replace('.md', '')]));
   check('footer still opens Updates', about.includes("openUpdates") && /Opens Updates/.test(about));
 
+  // Support sheet: GitHub Sponsors is a card inside the app, and the external link lives in one place.
+  const supportSheet = exists('components/settings/SupportSheet.tsx') ? read('components/settings/SupportSheet.tsx') : '';
+  const arExtra = read('constants/i18n/ar-extra1.ts');
+  check('About opens the support sheet from the ticket and row', /<AboutCarousel onSupport=\{\(\) => setSupportOpen\(true\)\} \/>/.test(about) && /<SupportSheet visible=\{supportOpen\} onClose=\{\(\) => setSupportOpen\(false\)\} \/>/.test(about) && !/openLink\(SPONSORS_URL\)/.test(about));
+  check('Support sheet shows the GitHub Sponsors card and CTA', /SPONSORS_URL/.test(supportSheet) && /Linking\.openURL\(SPONSORS_URL\)/.test(supportSheet) && /AppIconTile/.test(supportSheet) && /copy\.sponsors\.cardTitle/.test(supportSheet) && /copy\.sponsors\.cta/.test(supportSheet) && /icon="heart"/.test(supportSheet));
+  check('Support sheet copies the link when no browser handles it', /linkCopied/.test(supportSheet) && /linkFailed/.test(supportSheet));
+  check('Support copy has card title, body and CTA in English and Arabic', /cardTitle: 'Sponsor SMSMy'/.test(copy) && /cardBody:/.test(copy) && /cta: 'Sponsor on GitHub Sponsors'/.test(copy) && /cardTitle: 'ادعم SMSMy'/.test(arExtra) && /cardBody:/.test(arExtra) && /cta: 'ادعم عبر GitHub Sponsors'/.test(arExtra));
+
   if (failed) {
     console.error(`${failed} check(s) failed`);
     process.exit(1);

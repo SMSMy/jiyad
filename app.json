@@ -7,7 +7,7 @@
     },
     "name": "Jiyad",
     "slug": "jiyad",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "jiyad",
@@ -114,7 +114,7 @@
           ]
         }
       ],
-      "versionCode": 300000400
+      "versionCode": 301000400
     },
     "web": {
       "favicon": "./assets/favicon.png",

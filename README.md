@@ -74,10 +74,12 @@ Jiyad is a free, open-source Android downloader that puts **Arabic** and a **sen
 
 | ملف APK | للجهاز | ملاحظة |
 | --- | --- | --- |
-| `Jiyad-<version>-arm64-v8a.apk` | معظم الهواتف الحديثة | **موصى به** |
-| `Jiyad-<version>-armeabi-v7a.apk` | الهواتف القديمة 32-بت | حجم أصغر |
-| `Jiyad-<version>-x86_64.apk` | المحاكيات وChromebooks | — |
-| `Jiyad-<version>-universal.apk` | أي جهاز | يعمل على جميع المعماريات (أكبر حجماً) |
+| [Jiyad-v3.1.0-arm64-v8a.apk](https://github.com/SMSMy/jiyad/releases/download/v3.1.0/Jiyad-v3.1.0-arm64-v8a.apk) | معظم الهواتف الحديثة | **موصى به** |
+| [Jiyad-v3.1.0-armeabi-v7a.apk](https://github.com/SMSMy/jiyad/releases/download/v3.1.0/Jiyad-v3.1.0-armeabi-v7a.apk) | الهواتف القديمة 32-بت | حجم أصغر |
+| [Jiyad-v3.1.0-x86_64.apk](https://github.com/SMSMy/jiyad/releases/download/v3.1.0/Jiyad-v3.1.0-x86_64.apk) | المحاكيات وChromebooks | — |
+| [Jiyad-v3.1.0-universal.apk](https://github.com/SMSMy/jiyad/releases/download/v3.1.0/Jiyad-v3.1.0-universal.apk) | أي جهاز | يعمل على جميع المعماريات (أكبر حجماً) |
+
+[ملف المجاميع والتحقق SHA256SUMS](https://github.com/SMSMy/jiyad/releases/download/v3.1.0/SHA256SUMS)
 
 ### التحقق من التوقيع والبصمة | Verify signature and checksums
 
@@ -165,11 +167,15 @@ node scripts/run-checks.js --no-models --quiet   # جميع فحوصات الم�
 
 <div align="center">
 
-[![Sponsor SMSMy](https://img.shields.io/badge/Sponsor-SMSMy-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/SMSMy)
+<a href="https://github.com/sponsors/SMSMy">
+  <img src="assets/readme/sponsor-card.svg" alt="Sponsor SMSMy on GitHub Sponsors" width="600">
+</a>
 
-أدعم استمرار تطوير **جياد** عبر [GitHub Sponsors](https://github.com/sponsors/SMSMy).
+<img src="assets/readme/screens/support.png" alt="شاشة دعم جياد عبر GitHub Sponsors" width="360">
 
-Support Jiyad development via [GitHub Sponsors](https://github.com/sponsors/SMSMy).
+أدعم استمرار تطوير **جياد** عبر [GitHub Sponsors](https://github.com/sponsors/SMSMy) — شهري أو لمرة واحدة.
+
+Support Jiyad via [GitHub Sponsors](https://github.com/sponsors/SMSMy) — monthly or one-time.
 
 </div>
 

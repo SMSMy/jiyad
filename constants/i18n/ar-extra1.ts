@@ -724,13 +724,16 @@ export const aboutExtrasCopy: LooseCopy<typeof EN_aboutExtrasCopy> = {
   },
   support: {
     // The row on the About list.
-    row: { title: 'دعم جياد', subtitle: 'سيبقى دائماً مجانياً وبلا إعلانات', hint: 'يفتح GitHub Sponsors' },
+    row: { title: 'دعم جياد', subtitle: 'سيبقى دائماً مجانياً وبلا إعلانات', hint: 'يعرض بطاقة GitHub Sponsors' },
     sheetTitle: 'دعم جياد',
     intro:
       'جياد مجاني ومفتوح المصدر، بلا إعلانات ولا نسخة مدفوعة. الاستخدام بلا مقابل، والدعم خيار مفتوح لمن أراد.',
     sponsors: {
       title: 'GitHub Sponsors',
+      cardTitle: 'ادعم SMSMy',
+      cardBody: 'ساهم في استمرار تطوير جياد.',
       subtitle: 'شهري أو لمرة واحدة',
+      cta: 'ادعم عبر GitHub Sponsors',
       hint: 'يفتح GitHub Sponsors',
       linkCopied: 'تعذّر فتح الرابط. تم نسخ الرابط.',
       linkFailed: (url: string) => `تعذّر فتح الرابط. ${url}`,
@@ -741,7 +744,7 @@ export const aboutExtrasCopy: LooseCopy<typeof EN_aboutExtrasCopy> = {
       body: 'عبر GitHub Sponsors. كل مساهمة تُبقيه مستمراً.',
       stub: 'إكرامية',
       label: 'هل تستمتع بجياد؟ ادعمه',
-      hint: 'يفتح GitHub Sponsors',
+      hint: 'يعرض بطاقة GitHub Sponsors',
     },
   },
   carousel: {

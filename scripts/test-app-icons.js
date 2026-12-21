@@ -217,6 +217,7 @@ async function main() {
   const mock = read('modules/maglev-engine/src/MaglevMockEngine.ts');
   check('API type declares getAppIcon and setAppIcon', /getAppIcon\(\): Promise<string>/.test(types) && /setAppIcon\(id: string\): Promise<EngineResult>/.test(types));
   check('bridge calls the native functions', bridge.includes("callNative<{ ok?: boolean; id?: string }>('getAppIcon')") && bridge.includes("callNative<EngineResult>('setAppIcon', id)"));
+  check('app icon calls reach native before the engine starts', /public async getAppIcon\(\): Promise<string> \{[\s\S]{0,240}if \(NativeModule\)/.test(bridge) && /public async setAppIcon\(id: string\): Promise<EngineResult> \{[\s\S]{0,180}if \(NativeModule\)/.test(bridge));
   check('mock keeps the choice in memory', /private appIcon = 'teal'/.test(mock) && /async setAppIcon\(id: string\)/.test(mock));
 
   // ---- picker and copy

@@ -1174,14 +1174,15 @@ export class MaglevEngineBridge implements MaglevEngineApi {
     if (this.usingNative) await this.callNative('openBatterySettings');
   }
   public async getAppIcon(): Promise<string> {
-    if (this.usingNative) {
+    // Talks to the native module directly: the icon choice exists before the engine finishes starting.
+    if (NativeModule) {
       const res = await this.callNative<{ ok?: boolean; id?: string }>('getAppIcon');
       return res && res.ok !== false && typeof res.id === 'string' ? res.id : 'teal';
     }
     return this.impl ? this.impl.getAppIcon() : 'teal';
   }
   public async setAppIcon(id: string): Promise<EngineResult> {
-    if (this.usingNative) return this.callNative<EngineResult>('setAppIcon', id);
+    if (NativeModule) return this.callNative<EngineResult>('setAppIcon', id);
     return this.impl ? this.impl.setAppIcon(id) : { ok: true };
   }
   public requestLegacyStorage(): Promise<EngineResult> {

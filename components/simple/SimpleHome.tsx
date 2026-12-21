@@ -740,7 +740,7 @@ export function SimpleHome({ initialUrl }: SimpleHomeProps) {
     [setLang],
   );
 
-  const appVersion = Constants.expoConfig?.version ?? '3.0.0';
+  const appVersion = Constants.expoConfig?.version ?? '3.1.0';
   const showUpdateBanner =
     update.kind === 'available' ||
     update.kind === 'waiting' ||

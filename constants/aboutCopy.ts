@@ -39,13 +39,16 @@ export const aboutExtrasCopy = {
   },
   support: {
     // The row on the About list.
-    row: { title: 'Support Maglev', subtitle: 'Always free and ad-free', hint: 'Opens GitHub Sponsors' },
+    row: { title: 'Support Maglev', subtitle: 'Always free and ad-free', hint: 'Shows the GitHub Sponsors card' },
     sheetTitle: 'Support Maglev',
     intro:
       'Maglev is free and open source, with no ads and no paid version. Using it is free, and support is an open choice for anyone who wants to help.',
     sponsors: {
       title: 'GitHub Sponsors',
+      cardTitle: 'Sponsor SMSMy',
+      cardBody: 'Support ongoing Maglev development.',
       subtitle: 'Monthly or one-time',
+      cta: 'Sponsor on GitHub Sponsors',
       hint: 'Opens GitHub Sponsors',
       linkCopied: "Couldn't open the link. Link copied.",
       linkFailed: (url: string) => `Couldn't open the link. ${url}`,
@@ -56,7 +59,7 @@ export const aboutExtrasCopy = {
       body: 'GitHub Sponsors. Every bit keeps it going.',
       stub: 'TIP',
       label: 'Enjoying Maglev? Support it',
-      hint: 'Opens GitHub Sponsors',
+      hint: 'Shows the GitHub Sponsors card',
     },
   },
   carousel: {
